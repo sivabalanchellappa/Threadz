@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" role="img" aria-labelledby="title">
+<title id="title">Threadz red ribbon mark</title>
+<defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d82c36"/><stop offset="1" stop-color="#a91f2c"/></linearGradient></defs>
+<g fill="none" stroke="url(#r)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+<path d="M120 20 C120 49 120 77 120 112"/>
+<path d="M120 118 C89 98 49 87 29 111 C9 135 27 160 55 160 C80 160 101 142 120 127"/>
+<path d="M120 118 C151 94 185 76 205 94 C228 114 211 143 184 145 C160 147 139 135 120 127"/>
+<path d="M120 126 C111 161 99 197 101 235 C103 275 130 304 120 340"/>
+<path d="M122 128 C147 151 180 173 185 202 C190 232 165 250 145 231 C129 216 123 169 120 128"/>
+</g>
+<circle cx="120" cy="120" r="11" fill="#c92734"/>
+</svg>
