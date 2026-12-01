@@ -94,3 +94,18 @@ img{height:auto}
 .social-admin-form{grid-template-columns:repeat(2,minmax(0,1fr))}
 .social-admin-form input{width:100%;min-width:0}
 @media(max-width:620px){.admin-social-row{grid-template-columns:1fr;gap:6px}.social-admin-form{grid-template-columns:1fr}}
+
+
+/* Customer account and catalogue management additions */
+.account-profile-panel { margin: 28px 0; padding: 28px; border: 1px solid var(--line, #e8dfd8); border-radius: 18px; background: #fff; }
+.account-profile-panel > p { color: #716963; margin: 8px 0 20px; }
+.account-profile-panel .admin-product-form { margin-top: 18px; }
+.account-profile-panel .admin-product-form input:disabled { background: #f4f0ed; color: #756d67; cursor: not-allowed; }
+.account-profile-panel .payment-hint { margin: 18px 0 0; font-size: 12px; line-height: 1.6; }
+.discount-label { display: inline-block; margin-left: 7px; color: #b93440; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.admin-product-row small, .admin-order-row small { display: block; margin-top: 4px; color: #827871; font-size: 11px; font-weight: 400; }
+@media (max-width: 640px) {
+  .account-profile-panel { padding: 18px; margin: 20px 0; }
+  .account-profile-panel .admin-product-form { grid-template-columns: 1fr; }
+  .account-profile-panel .admin-product-form .span-two { grid-column: auto; }
+}
