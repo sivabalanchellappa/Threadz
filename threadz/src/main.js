@@ -130,20 +130,29 @@ async function start() {
     await loadSocialAccounts();
     const { authSdk, auth, db } = state.services;
     authSdk.onAuthStateChanged(auth, async (user) => {
-      state.currentUser = user;
-      state.profile = null;
-      if (user) await loadProfile(user);
-      else state.orders = [];
-      await loadProducts();
-      await loadOrders();
-      state.isLoading = false;
-      if (getRoute() === 'admin' && !isAdmin()) location.hash = '#home';
-      render();
+      try {
+        state.currentUser = user;
+        state.profile = null;
+        if (user) await loadProfile(user);
+        else state.orders = [];
+        await loadProducts();
+        await loadOrders();
+        state.isLoading = false;
+        if (getRoute() === 'admin' && !isAdmin()) location.hash = '#home';
+        render();
+      } catch (error) {
+        console.error('Threadz Firebase data initialization failed:', error);
+        state.isLoading = false;
+        const detail = error?.code ? String(error.code) : (error?.message || 'Unknown Firebase error');
+        setNotice(`Firebase connected, but account data could not load: ${detail}`, 'error');
+        render();
+      }
     });
   } catch (error) {
     console.error('Firebase initialization failed:', error);
-    setNotice('Firebase could not connect. Check the web app configuration and allowed domains.', 'error');
     state.isLoading = false;
+    const detail = error?.code ? String(error.code) : (error?.message || 'Unknown Firebase initialization error');
+    setNotice(`Firebase initialization failed: ${detail}`, 'error');
     render();
   }
 }
