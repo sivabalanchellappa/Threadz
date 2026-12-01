@@ -1,20 +1,29 @@
 // Threadz Firebase web app configuration.
-// These web configuration values identify the Firebase project; protect data with Auth + Firestore Rules.
+// VITE_ variables are injected by Vite at build time. Firebase web config is public;
+// protect access with Firebase Authentication and Firestore/Storage Security Rules.
+const env = import.meta.env;
+
 export const firebaseConfig = {
-  apiKey: 'AIzaSyBpQDmmLMwa8WxuAUCZOVyIv4bDOGxchhc',
-  authDomain: 'threadz-clothes.firebaseapp.com',
-  projectId: 'threadz-clothes',
-  storageBucket: 'threadz-clothes.firebasestorage.app',
-  messagingSenderId: '1022110511583',
-  appId: '1:1022110511583:web:fb26b7b93f090275ba946a',
-  measurementId: 'G-PNMWY43K98',
+  apiKey: env.VITE_FIREBASE_API_KEY || '',
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: env.VITE_FIREBASE_APP_ID || '',
+  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || '',
 };
 
-export const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.storageBucket && firebaseConfig.appId);
+export const firebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.authDomain &&
+  firebaseConfig.projectId &&
+  firebaseConfig.storageBucket &&
+  firebaseConfig.appId
+);
 
 let services = null;
 export async function connectFirebase() {
-  if (!firebaseConfigured) throw new Error('Firebase web configuration is incomplete. Check src/firebase.js.');
+  if (!firebaseConfigured) throw new Error('Firebase web configuration is incomplete. Add the VITE_FIREBASE_* variables to the Vercel project and rebuild.');
   if (services) return services;
 
   // Core services are required. Analytics is optional so a browser/network restriction
