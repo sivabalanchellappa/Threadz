@@ -6,6 +6,14 @@ const STORE_KEY = 'threadz-demo-store-v1';
 const SESSION_KEY = 'threadz-demo-session-v1';
 const CART_KEY = 'threadz-cart-v1';
 const WISHLIST_KEY = 'threadz-wishlist-v1';
+const SOCIAL_CHANNELS = [
+  { name: 'Instagram', mark: '◎', profileUrl: '', setupUrl: 'https://www.instagram.com/accounts/emailsignup/', tone: 'instagram', note: 'Reels, outfit stories & new drops' },
+  { name: 'Facebook', mark: 'f', profileUrl: '', setupUrl: 'https://www.facebook.com/pages/create', tone: 'facebook', note: 'Community, launches & updates' },
+  { name: 'Pinterest', mark: 'P', profileUrl: '', setupUrl: 'https://www.pinterest.com/business/create/', tone: 'pinterest', note: 'Style boards & outfit inspiration' },
+  { name: 'TikTok', mark: '♪', profileUrl: '', setupUrl: 'https://www.tiktok.com/business/', tone: 'tiktok', note: 'Short-form styling & behind the scenes' },
+  { name: 'YouTube', mark: '▶', profileUrl: '', setupUrl: 'https://www.youtube.com/', tone: 'youtube', note: 'Campaign films & styling guides' },
+  { name: 'WhatsApp', mark: '◔', profileUrl: '', setupUrl: 'https://www.whatsapp.com/business/', tone: 'whatsapp', note: 'Customer care & launch broadcasts' },
+];
 
 const state = {
   services: null,
@@ -210,7 +218,7 @@ function header() {
 
 function footer() {
   return `<footer class="site-footer">
-    <div class="wrap footer-top"><div class="footer-brand"><a class="brand brand-light" href="#home"><img src="./assets/threadz-mark.svg" alt=""/><span>Thread<span class="brand-z">z</span></span></a><p>Good clothes. Good days.<br/>A little more you, in every thread.</p><div class="social-row"><a href="#home" aria-label="Instagram">ig</a><a href="#home" aria-label="Pinterest">p</a><a href="#home" aria-label="Facebook">f</a></div></div>
+    <div class="wrap footer-top"><div class="footer-brand"><a class="brand brand-light" href="#home"><img src="./assets/threadz-mark.svg" alt=""/><span>Thread<span class="brand-z">z</span></span></a><p>Good clothes. Good days.<br/>A little more you, in every thread.</p><div class="social-row">${SOCIAL_CHANNELS.filter((channel) => channel.profileUrl).map((channel) => `<a href="${esc(channel.profileUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Threadz on ${esc(channel.name)}">${esc(channel.mark)}</a>`).join('') || '<span class="social-pending">Social profiles coming soon</span>'}</div></div>
       <div class="footer-col"><h4>Explore</h4><a href="#shop?category=New%20In">New in</a><a href="#shop?category=Dresses">Dresses</a><a href="#shop?category=Tops">Tops</a><a href="#shop?category=Bottoms">Bottoms</a></div>
       <div class="footer-col"><h4>Help desk</h4><a href="#account">My account</a><a href="#account">Track an order</a><a href="mailto:hello@threadz.store">Contact us</a><a href="#home">Shipping & returns</a></div>
       <div class="footer-note"><span class="eyebrow">A note from us</span><h3>Wear what<br/><em>feels like you.</em></h3><p>New favourites, thoughtful details and little reasons to get dressed.</p><a href="#shop" class="text-link">Shop the edit ${icon('arrow', 15)}</a></div>
@@ -246,6 +254,11 @@ function homePage() {
     </div></section>
     <section class="featured-section"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">THE PIECES EVERYONE'S TALKING ABOUT</span><h2>Good things, <em>in rotation.</em></h2></div><a class="text-link" href="#shop">Shop bestsellers ${icon('arrow', 15)}</a></div><div class="product-grid">${featured.map(productCard).join('')}</div></div></section>
     <section class="editorial-banner wrap"><div class="editorial-visual"><div class="editorial-orbit"></div><div class="editorial-quote">“</div><span class="editorial-word">FEEL<br/>GOOD<br/>IN YOU.</span></div><div class="editorial-copy"><span class="eyebrow">A LITTLE THREADZ PHILOSOPHY</span><h2>Style isn't<br/>a rulebook.<br/><em>It's your story.</em></h2><p>We believe the best outfit is the one that makes you feel most like yourself. That's why we keep the details thoughtful, the fits effortless, and the possibilities wide open.</p><a class="button button-outline" href="#shop">Find your fit ${icon('arrow', 16)}</a></div></section>
+    <section class="social-marketing-section"><div class="wrap">
+      <div class="social-marketing-head"><div><span class="eyebrow">THE THREADZ COMMUNITY</span><h2>Style is better <em>shared.</em></h2><p>Follow the edit for new drops, outfit ideas, creator stories and behind-the-scenes moments.</p></div><a class="text-link" href="https://business.facebook.com/" target="_blank" rel="noopener noreferrer">Meta Business Suite ${icon('arrow', 15)}</a></div>
+      <div class="social-channel-grid">${SOCIAL_CHANNELS.map((channel) => `<article class="social-channel-card social-${channel.tone}"><span class="social-channel-mark" aria-hidden="true">${esc(channel.mark)}</span><div class="social-channel-copy"><h3>${esc(channel.name)}</h3><p>${esc(channel.note)}</p></div><a class="social-channel-action" href="${esc(channel.profileUrl || channel.setupUrl)}" target="_blank" rel="noopener noreferrer">${channel.profileUrl ? 'Follow Threadz' : 'Create profile'} ${icon('arrow', 13)}</a></article>`).join('')}</div>
+      <p class="social-setup-note">Official profile links will appear here once your Threadz social accounts are created and added to <code>SOCIAL_CHANNELS</code> in <code>src/main.js</code>.</p>
+    </div></section>
     <section class="newsletter-section"><div class="wrap newsletter-inner"><div><span class="eyebrow">LET'S KEEP IN TOUCH</span><h2>A little note<br/>from <em>Threadz.</em></h2><p>First looks, fresh arrivals and 10% off your first order. No noise, just the good stuff.</p></div><form class="newsletter-form" id="newsletter-form"><label for="newsletter-email">Your email address</label><div><input id="newsletter-email" name="email" type="email" placeholder="hello@example.com" required/><button type="submit" aria-label="Subscribe">${icon('arrow', 18)}</button></div><small>By subscribing, you agree to receive Threadz updates.</small></form></div></section>
   </main>`;
 }
