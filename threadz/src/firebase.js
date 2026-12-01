@@ -20,17 +20,26 @@ export async function connectFirebase() {
   if (!firebaseConfigured) return null;
   if (services) return services;
 
-  // Keep all modular Firebase SDK imports on the same version.
-  const version = '13.4.0';
-  const [appSdk, authSdk, dbSdk, storageSdk, analyticsSdk] = await Promise.all([
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-app.js`),
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-auth.js`),
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-firestore.js`),
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-storage.js`),
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-analytics.js`),
+  // Use literal CDN imports so Vite leaves the Firebase SDK URLs intact.
+  const [appSdk, authSdk, dbSdk, storageSdk, analyticsSdk, appCheckSdk] = await Promise.all([
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js'),
   ]);
 
   const app = appSdk.initializeApp(firebaseConfig);
+  // App Check must be initialized before Firebase Auth, Firestore, and Storage.
+  const appCheckProvider = new appCheckSdk.ReCaptchaEnterpriseProvider(
+    '6LeCPTsuAAAAABYRx_598y9gLcPRhpGfJtb_xN3n'
+  );
+  const appCheck = appCheckSdk.initializeAppCheck(app, {
+    provider: appCheckProvider,
+    isTokenAutoRefreshEnabled: true,
+  });
+
   const auth = authSdk.getAuth(app);
   const db = dbSdk.getFirestore(app);
   const storage = storageSdk.getStorage(app);
@@ -43,6 +52,6 @@ export async function connectFirebase() {
     console.info('Firebase Analytics is unavailable in this environment.', error);
   }
 
-  services = { app, auth, db, storage, analytics, authSdk, dbSdk, storageSdk };
+  services = { app, appCheck, auth, db, storage, analytics, authSdk, dbSdk, storageSdk };
   return services;
 }
