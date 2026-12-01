@@ -29,13 +29,30 @@ export async function connectFirebase() {
   // Core services are required. Analytics is optional so a browser/network restriction
   // cannot prevent authentication, Firestore, or checkout from initializing.
   const version = '13.4.0';
-  const [appSdk, authSdk, dbSdk, storageSdk] = await Promise.all([
+  const [appSdk, authSdk, dbSdk, storageSdk, appCheckSdk] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${version}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${version}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${version}/firebase-firestore.js`),
     import(`https://www.gstatic.com/firebasejs/${version}/firebase-storage.js`),
+    import(`https://www.gstatic.com/firebasejs/${version}/firebase-app-check.js`),
   ]);
   const app = appSdk.initializeApp(firebaseConfig);
+
+  // App Check uses the public reCAPTCHA Enterprise site key. Register the same
+  // key for this web app in Firebase Console > App Check before enforcing it.
+  let appCheck = null;
+  const recaptchaEnterpriseSiteKey = env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY || '';
+  if (recaptchaEnterpriseSiteKey) {
+    try {
+      appCheck = appCheckSdk.initializeAppCheck(app, {
+        provider: new appCheckSdk.ReCaptchaEnterpriseProvider(recaptchaEnterpriseSiteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    } catch (error) {
+      console.error('Threadz: Firebase App Check initialization failed.', error);
+    }
+  }
+
   const auth = authSdk.getAuth(app);
   const db = dbSdk.getFirestore(app);
   const storage = storageSdk.getStorage(app);
