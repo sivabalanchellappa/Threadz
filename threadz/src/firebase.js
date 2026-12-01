@@ -29,12 +29,11 @@ export async function connectFirebase() {
   // Core services are required. Analytics is optional so a browser/network restriction
   // cannot prevent authentication, Firestore, or checkout from initializing.
   const version = '13.4.0';
-  const [appSdk, authSdk, dbSdk, storageSdk, appCheckSdk] = await Promise.all([
+  const [appSdk, authSdk, dbSdk, storageSdk] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${version}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${version}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${version}/firebase-firestore.js`),
     import(`https://www.gstatic.com/firebasejs/${version}/firebase-storage.js`),
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-app-check.js`),
   ]);
   const app = appSdk.initializeApp(firebaseConfig);
 
@@ -44,6 +43,7 @@ export async function connectFirebase() {
   const recaptchaEnterpriseSiteKey = env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY || '';
   if (recaptchaEnterpriseSiteKey) {
     try {
+      const appCheckSdk = await import(`https://www.gstatic.com/firebasejs/${version}/firebase-app-check.js`);
       appCheck = appCheckSdk.initializeAppCheck(app, {
         provider: new appCheckSdk.ReCaptchaEnterpriseProvider(recaptchaEnterpriseSiteKey),
         isTokenAutoRefreshEnabled: true,
