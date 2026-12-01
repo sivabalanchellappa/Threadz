@@ -18,14 +18,18 @@ let sdk, user, profile={}, page='overview', products=[], customers=[], orders=[]
 async function init() {
   // Keep Firebase CDN imports as literal external URLs. Vite otherwise rewrites
   // template-string imports into invalid relative paths such as ../https:/...
-  const [A,U,D,S] = await Promise.all([
+  const [A,U,D,S,SdkCheck] = await Promise.all([
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
-    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js')
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js')
   ]);
   const app=A.initializeApp(config);
-  sdk={auth:U.getAuth(app),db:D.getFirestore(app),storage:S.getStorage(app),U,D,S};
+  // App Check must be initialized before Auth, Firestore, and Storage.
+  const appCheck=new SdkCheck.ReCaptchaEnterpriseProvider('6LeCPTsuAAAAABYRx_598y9gLcPRhpGfJtb_xN3n');
+  const appCheckInstance=SdkCheck.initializeAppCheck(app,{provider:appCheck,isTokenAutoRefreshEnabled:true});
+  sdk={auth:U.getAuth(app),db:D.getFirestore(app),storage:S.getStorage(app),U,D,S,appCheckInstance};
   U.onAuthStateChanged(sdk.auth, async current => {
     user=current;
     if (!current) return login();
