@@ -59,3 +59,30 @@ img{height:auto}
   .desktop-nav a{font-size:11px}
   .header-search{width:190px}
 }
+
+/* Social media marketing hub — responsive cards inspired by the supplied retail references */
+.social-marketing-section{padding:78px 0 82px;background:linear-gradient(145deg,#f7eee6 0%,#fffaf5 54%,#f1e5dc 100%);border-block:1px solid #eadbd0}
+.social-marketing-head{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:28px}
+.social-marketing-head h2{font-family:var(--serif);font-size:clamp(34px,4vw,48px);font-weight:500;letter-spacing:-1.2px;margin:10px 0}
+.social-marketing-head h2 em{color:var(--rose);font-weight:500}
+.social-marketing-head p{max-width:470px;color:#82766e;font-size:12px;line-height:1.8;margin:0}
+.social-channel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.social-channel-card{min-width:0;display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:13px;padding:19px;background:rgba(255,255,255,.76);border:1px solid #eadfd6;box-shadow:0 8px 26px rgba(70,48,37,.045);border-radius:3px}
+.social-channel-mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#302c2a;color:white;font-size:22px;font-weight:700}
+.social-instagram .social-channel-mark{background:linear-gradient(135deg,#7546a6,#d34d78,#f1a64c)}
+.social-facebook .social-channel-mark{background:#1877f2}
+.social-pinterest .social-channel-mark{background:#bd1e2d}
+.social-tiktok .social-channel-mark{background:#111}
+.social-youtube .social-channel-mark{background:#e62117}
+.social-whatsapp .social-channel-mark{background:#168c55}
+.social-channel-copy{min-width:0}
+.social-channel-copy h3{font-size:12px;margin:0 0 4px}
+.social-channel-copy p{font-size:9px;line-height:1.5;color:#8c8077;margin:0}
+.social-channel-action{grid-column:2;display:inline-flex;align-items:center;gap:7px;color:var(--rose);font-size:9px;font-weight:700;margin-top:2px}
+.social-channel-action:hover{text-decoration:underline}
+.social-setup-note{font-size:9px;line-height:1.7;color:#93857b;margin:17px 0 0}
+.social-setup-note code{font-size:9px;color:#66574f;background:#f0e5dc;padding:2px 4px}
+.social-row{flex-wrap:wrap}
+.social-pending{font-size:9px;color:#bfb1a7;letter-spacing:.02em}
+@media(max-width:760px){.social-marketing-section{padding:57px 0 60px}.social-marketing-head{align-items:start;flex-direction:column;gap:14px}.social-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.social-channel-card{grid-template-columns:36px minmax(0,1fr);gap:9px;padding:13px}.social-channel-mark{width:36px;height:36px;border-radius:11px;font-size:18px}.social-channel-copy h3{font-size:11px}.social-channel-copy p{font-size:8px}.social-channel-action{font-size:8px}}
+@media(max-width:360px){.social-channel-grid{grid-template-columns:1fr}.social-channel-card{grid-template-columns:42px minmax(0,1fr)}.social-channel-mark{width:40px;height:40px}}
