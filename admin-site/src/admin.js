@@ -29,7 +29,12 @@ async function init() {
   // App Check must be initialized before Auth, Firestore, and Storage.
   const appCheck=new SdkCheck.ReCaptchaEnterpriseProvider('6LeCPTsuAAAAABYRx_598y9gLcPRhpGfJtb_xN3n');
   const appCheckInstance=SdkCheck.initializeAppCheck(app,{provider:appCheck,isTokenAutoRefreshEnabled:true});
-  sdk={auth:U.getAuth(app),db:D.getFirestore(app),storage:S.getStorage(app),U,D,S,appCheckInstance};
+  // Prefer local-storage persistence; use memory persistence if browser storage is blocked.
+  const auth=U.initializeAuth(app,{
+    persistence:[U.browserLocalPersistence,U.inMemoryPersistence],
+    popupRedirectResolver:U.browserPopupRedirectResolver
+  });
+  sdk={auth,db:D.getFirestore(app),storage:S.getStorage(app),U,D,S,appCheckInstance};
   U.onAuthStateChanged(sdk.auth, async current => {
     user=current;
     if (!current) return login();
@@ -51,7 +56,20 @@ async function init() {
   });
 }
 function readable(e) {
-  const map={'auth/invalid-credential':'Email or password is incorrect.','auth/user-not-found':'No account found. Create an account first.','auth/email-already-in-use':'This email already has an account. Sign in instead.','auth/weak-password':'Use a password with at least 6 characters.','auth/invalid-phone-number':'Enter a valid phone number with country code.','auth/too-many-requests':'Too many attempts. Please wait and try again.','auth/popup-closed-by-user':'Google sign-in was cancelled.'};
+  const map={
+    'auth/invalid-credential':'Email or password is incorrect.',
+    'auth/user-not-found':'No account found. Create an account first.',
+    'auth/email-already-in-use':'This email already has an account. Sign in instead.',
+    'auth/weak-password':'Use a password with at least 6 characters.',
+    'auth/invalid-phone-number':'Enter a valid phone number with country code.',
+    'auth/too-many-requests':'Too many attempts. Please wait and try again.',
+    'auth/popup-closed-by-user':'Google sign-in was cancelled.',
+    'auth/popup-blocked':'Your browser blocked the Google sign-in window. Allow pop-ups and try again.',
+    'auth/unauthorized-domain':'Add threadz-admin.vercel.app under Firebase Authentication → Settings → Authorized domains.',
+    'auth/operation-not-allowed':'Enable Google in Firebase Authentication → Sign-in method.',
+    'auth/invalid-oauth-client-id':'Check the Google Web OAuth client ID and secret in Firebase Authentication.',
+    'auth/internal-error':'Firebase could not complete Google sign-in. Verify the Google provider and matching Web OAuth client ID/secret in Firebase and Google Cloud.'
+  };
   return map[e?.code] || e?.message || 'Something went wrong. Please try again.';
 }
 function login(message='') {
@@ -75,7 +93,27 @@ function login(message='') {
   const setMode=m=>{mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));nameWrap.classList.toggle('hidden',m!=='signup');nameWrap.querySelector('input').required=m==='signup';title.textContent=m==='signup'?'Create your account.':'Welcome back.';sub.textContent=m==='signup'?'Register first; admin access is granted separately.':'Sign in to manage your store.';submit.textContent=m==='signup'?'Create account with email':'Sign in with email';};
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
   document.querySelector('#email-auth').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{if(mode==='signup'){const c=await sdk.U.createUserWithEmailAndPassword(sdk.auth,String(f.get('email')).trim(),f.get('password'));const name=String(f.get('name')).trim();if(name)await sdk.U.updateProfile(c.user,{displayName:name});await sdk.D.setDoc(sdk.D.doc(sdk.db,'users',c.user.uid),{displayName:name,email:c.user.email||'',phoneNumber:'',role:'user',createdAt:new Date().toISOString()},{merge:true});await sdk.U.signOut(sdk.auth);login('Account created. An existing administrator must approve your account before you can enter the admin portal.');}else await sdk.U.signInWithEmailAndPassword(sdk.auth,String(f.get('email')).trim(),f.get('password'));}catch(x){login(readable(x));}};
-  document.querySelector('#google-login').onclick=async()=>{try{const provider=new sdk.U.GoogleAuthProvider();await sdk.U.signInWithPopup(sdk.auth,provider);}catch(e){login(readable(e));}};
+  document.querySelector('#google-login').onclick=async()=>{
+    try {
+      const provider=new sdk.U.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      try {
+        await sdk.U.signInWithPopup(sdk.auth,provider);
+      } catch(popupError) {
+        if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(popupError?.code)) {
+          await sdk.U.signInWithRedirect(sdk.auth,provider);
+          return;
+        }
+        throw popupError;
+      }
+    } catch(e) {
+      console.error('Threadz admin Google sign-in failed:',{
+        code:e?.code,message:e?.message,originalError:e?.customData?.originalError,
+        serverResponse:e?.customData?._tokenResponse||e?.customData?.serverResponse
+      });
+      login(readable(e));
+    }
+  };
   document.querySelector('#send-code').onclick=async()=>{const phone=document.querySelector('#phone-number').value.trim().replace(/[\s()-]/g,'');if(!/^\+[1-9]\d{7,14}$/.test(phone)){login('Enter your phone with country code, for example +91 98765 43210.');return;}try{if(verifier){verifier.clear();verifier=null;}verifier=new sdk.U.RecaptchaVerifier(sdk.auth,'recaptcha-container',{size:'normal'});await verifier.render();confirmation=await sdk.U.signInWithPhoneNumber(sdk.auth,phone,verifier);document.querySelector('#otp-form').classList.remove('hidden');document.querySelector('#send-code').textContent='Code sent — resend';}catch(e){login(readable(e));}};
   document.querySelector('#otp-form').onsubmit=async e=>{e.preventDefault();try{await confirmation.confirm(document.querySelector('#otp-code').value.trim());}catch(x){login(readable(x));}};
 }
