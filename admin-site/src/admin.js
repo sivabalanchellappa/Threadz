@@ -16,11 +16,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let sdk, user, profile={}, page='overview', products=[], customers=[], orders=[], social={}, confirmation=null, verifier=null, editingId=null;
 
 async function init() {
+  // Keep Firebase CDN imports as literal external URLs. Vite otherwise rewrites
+  // template-string imports into invalid relative paths such as ../https:/...
   const [A,U,D,S] = await Promise.all([
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-app.js`),
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-auth.js`),
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-firestore.js`),
-    import(`https://www.gstatic.com/firebasejs/${version}/firebase-storage.js`)
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js')
   ]);
   const app=A.initializeApp(config);
   sdk={auth:U.getAuth(app),db:D.getFirestore(app),storage:S.getStorage(app),U,D,S};
