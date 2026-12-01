@@ -151,6 +151,7 @@ async function loadProfile(user) {
   } else {
     state.profile = snap.data();
   }
+  if (state.profile?.role === 'admin') await loadSocialAccounts();
 }
 
 async function loadOrders() {
@@ -173,6 +174,39 @@ async function loadOrders() {
     console.warn('Orders could not be loaded:', error);
     state.orders = [];
   }
+}
+
+async function saveSocialAccounts(form) {
+  if (!isAdmin()) throw new Error('Admin access required.');
+  const data = new FormData(form);
+  for (const channel of SOCIAL_CHANNELS) {
+    const url = String(data.get(channel.name) || '').trim();
+    if (url && !url.startsWith('https://')) throw new Error(channel.name + ' link must begin with https://');
+    channel.profileUrl = url;
+  }
+  writeJSON('threadz-social-channels-v1', SOCIAL_CHANNELS);
+  if (state.services && state.currentUser) {
+    const { db, dbSdk } = state.services;
+    await dbSdk.setDoc(dbSdk.doc(db, 'storeSettings', 'social'), { channels: SOCIAL_CHANNELS, updatedAt: new Date().toISOString() }, { merge: true });
+  }
+  state.socialFormOpen = false;
+  setNotice('Social account links saved.');
+  render();
+}
+async function loadSocialAccounts() {
+  try {
+    if (state.services && state.currentUser && isAdmin()) {
+      const { db, dbSdk } = state.services;
+      const snap = await dbSdk.getDoc(dbSdk.doc(db, 'storeSettings', 'social'));
+      if (snap.exists() && Array.isArray(snap.data().channels)) {
+        for (const saved of snap.data().channels) { const item = SOCIAL_CHANNELS.find((channel) => channel.name === saved.name); if (item) item.profileUrl = saved.profileUrl || ''; }
+        writeJSON('threadz-social-channels-v1', SOCIAL_CHANNELS);
+        return;
+      }
+    }
+  } catch (error) { console.warn('Social links load failed:', error); }
+  const saved = readJSON('threadz-social-channels-v1', []);
+  for (const item of saved) { const channel = SOCIAL_CHANNELS.find((entry) => entry.name === item.name); if (channel) channel.profileUrl = item.profileUrl || ''; }
 }
 
 async function loadProducts() {
@@ -329,7 +363,7 @@ function orderConfirmationPage() {
 function adminPage() {
   if (!isAdmin()) return `<main class="wrap not-found"><div class="not-found-mark">✳</div><span class="eyebrow">PAGE NOT AVAILABLE</span><h1>Let's get you <em>back.</em></h1><p>This page isn't available.</p><a class="button button-dark" href="#home">Back to Threadz</a></main>`;
   const orders = state.orders;
-  return `<main class="admin-shell"><aside class="admin-sidebar"><a class="brand" href="#home"><img src="./assets/threadz-mark.svg" alt=""/><span>Thread<span class="brand-z">z</span></span></a><span class="admin-label">STORE MANAGEMENT</span><a class="admin-nav-item active" href="#admin">${icon('sparkle', 18)} Overview</a><a class="admin-nav-item" href="#admin" data-action="admin-products">${icon('bag', 18)} Products <span>${state.products.length}</span></a><a class="admin-nav-item" href="#admin" data-action="admin-orders">${icon('card', 18)} Orders <span>${orders.length}</span></a><a class="admin-nav-item" href="#admin" data-action="admin-social">Social accounts</a><div class="admin-sidebar-bottom"><div class="admin-user"><div class="admin-avatar">T</div><div><b>Threadz admin</b><small>${firebaseConfigured ? esc(state.currentUser?.email || 'Admin') : 'Local preview mode'}</small></div></div><button data-action="admin-exit">Back to storefront ↗</button></div></aside><section class="admin-main"><div class="admin-topbar"><div><span class="eyebrow">MONDAY, ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase()}</span><h1>Good morning, <em>admin.</em></h1></div><div class="admin-top-actions"><span class="admin-live-dot">Store preview</span><button class="button button-dark" data-action="toggle-admin-form">${icon('plus', 16)} Add a product</button></div></div><div class="admin-stats"><div class="admin-stat"><span>PRODUCTS IN STORE</span><b>${state.products.length}</b><small>${firebaseConfigured ? 'Synced with Firestore' : 'Saved in this browser'}</small></div><div class="admin-stat"><span>ORDERS IN PREVIEW</span><b>${orders.length}</b><small>Recent customer orders</small></div><div class="admin-stat"><span>SHOPPING BAG ITEMS</span><b>${totalCount()}</b><small>Across this preview session</small></div></div>${state.adminFormOpen ? `<section class="admin-product-form-panel"><div class="admin-panel-heading"><div><span class="eyebrow">PRODUCT CATALOGUE</span><h2>Add a new piece.</h2></div><button class="close-button" data-action="toggle-admin-form" aria-label="Close">${icon('close', 19)}</button></div><form id="admin-product-form" class="admin-product-form"><label>Product name<input name="name" required placeholder="e.g. The Sunday Shirt"/></label><label>Category<select name="category" required><option value="">Choose category</option><option>Dresses</option><option>Tops</option><option>Bottoms</option><option>Sets</option></select></label><label>Price (₹)<input name="price" type="number" min="1" step="1" required placeholder="1990"/></label><label>Compare-at price (₹)<input name="oldPrice" type="number" min="0" step="1" placeholder="2490"/></label><label class="span-two">Short description<textarea name="description" rows="3" placeholder="What makes this piece special?"></textarea></label><label>Sizes<input name="sizes" type="text" placeholder="XS, S, M, L, XL" value="XS, S, M, L, XL"/></label><label>Colour names<input name="colors" type="text" placeholder="Black, Cream" value="As shown"/></label><label class="span-two">Product image<input name="image" type="file" accept="image/*"/><small class="input-help">Upload a JPG, PNG or WEBP. Keep images under 5 MB.</small></label><div class="span-two admin-form-actions"><button type="button" class="button button-outline" data-action="toggle-admin-form">Cancel</button><button type="submit" class="button button-dark">Save product ${icon('arrow', 16)}</button></div></form></section>` : ''}<section class="admin-table-panel" id="admin-products-panel"><div class="admin-panel-heading"><div><span class="eyebrow">THE THREADZ COLLECTION</span><h2>Products <small>${state.products.length}</small></h2></div><button class="text-link" data-action="toggle-admin-form">+ Add a product</button></div><div class="admin-product-list"><div class="admin-list-head"><span>PRODUCT</span><span>CATEGORY</span><span>PRICE</span><span>STATUS</span><span></span></div>${state.products.map((p) => `<div class="admin-product-row"><div class="admin-product-cell"><img src="${esc(p.image)}" alt=""/><div><b>${esc(p.name)}</b><small>ID: ${esc(p.id)}</small></div></div><span>${esc(p.category)}</span><b>${money(p.price)}</b><span class="status-pill">Live</span><button class="remove-product" data-action="delete-product" data-id="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">${icon('trash', 16)}</button></div>`).join('')}</div></section><section class="admin-orders-panel" id="admin-orders-panel"><div class="admin-panel-heading"><div><span class="eyebrow">CUSTOMER CHECKOUTS</span><h2>Recent orders</h2></div></div>${orders.length ? orders.slice().reverse().slice(0, 5).map((o) => `<div class="admin-order-row"><b>${esc(o.id)}</b><span>${esc(o.customerName || o.customer || 'Threadz customer')}</span><span>${esc(o.paymentMethod || 'COD')}</span><b>${money(o.total)}</b><span class="status-pill">${esc(o.status || 'Placed')}</span></div>`).join('') : `<div class="admin-empty-orders"><span>${icon('bag', 24)}</span><b>No orders yet.</b><small>New customer orders will show up here.</small></div>`}</section></section></main>`;
+  return `<main class="admin-shell"><aside class="admin-sidebar"><a class="brand" href="#home"><img src="./assets/threadz-mark.svg" alt=""/><span>Thread<span class="brand-z">z</span></span></a><span class="admin-label">STORE MANAGEMENT</span><a class="admin-nav-item active" href="#admin">${icon('sparkle', 18)} Overview</a><a class="admin-nav-item" href="#admin" data-action="admin-products">${icon('bag', 18)} Products <span>${state.products.length}</span></a><a class="admin-nav-item" href="#admin" data-action="admin-orders">${icon('card', 18)} Orders <span>${orders.length}</span></a><a class="admin-nav-item" href="#admin" data-action="admin-social">Social accounts</a><div class="admin-sidebar-bottom"><div class="admin-user"><div class="admin-avatar">T</div><div><b>Threadz admin</b><small>${firebaseConfigured ? esc(state.currentUser?.email || 'Admin') : 'Local preview mode'}</small></div></div><button data-action="admin-exit">Back to storefront ↗</button></div></aside><section class="admin-main"><div class="admin-topbar"><div><span class="eyebrow">MONDAY, ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase()}</span><h1>Good morning, <em>admin.</em></h1></div><div class="admin-top-actions"><span class="admin-live-dot">Store preview</span><button class="button button-dark" data-action="toggle-admin-form">${icon('plus', 16)} Add a product</button></div></div><div class="admin-stats"><div class="admin-stat"><span>PRODUCTS IN STORE</span><b>${state.products.length}</b><small>${firebaseConfigured ? 'Synced with Firestore' : 'Saved in this browser'}</small></div><div class="admin-stat"><span>ORDERS IN PREVIEW</span><b>${orders.length}</b><small>Recent customer orders</small></div><div class="admin-stat"><span>SHOPPING BAG ITEMS</span><b>${totalCount()}</b><small>Across this preview session</small></div></div>${state.socialFormOpen ? `<section class="admin-product-form-panel" id="admin-social-panel"><div class="admin-panel-heading"><div><span class="eyebrow">BRAND MARKETING</span><h2>Manage social accounts</h2><p>Enter official profile links to show them on the storefront.</p></div></div><form id="admin-social-form" class="admin-product-form">${SOCIAL_CHANNELS.map((channel) => `<label>${esc(channel.name)} profile URL<input type="url" name="${esc(channel.name)}" placeholder="https://..." value="${esc(channel.profileUrl || '')}"/></label>`).join('')}<div class="span-two admin-form-actions"><button type="button" class="button button-outline" data-action="toggle-social-form">Cancel</button><button type="submit" class="button button-dark">Save social accounts</button></div></form></section>` : ''}${state.adminFormOpen ? `<section class="admin-product-form-panel"><div class="admin-panel-heading"><div><span class="eyebrow">PRODUCT CATALOGUE</span><h2>Add a new piece.</h2></div><button class="close-button" data-action="toggle-admin-form" aria-label="Close">${icon('close', 19)}</button></div><form id="admin-product-form" class="admin-product-form"><label>Product name<input name="name" required placeholder="e.g. The Sunday Shirt"/></label><label>Category<select name="category" required><option value="">Choose category</option><option>Dresses</option><option>Tops</option><option>Bottoms</option><option>Sets</option></select></label><label>Price (₹)<input name="price" type="number" min="1" step="1" required placeholder="1990"/></label><label>Compare-at price (₹)<input name="oldPrice" type="number" min="0" step="1" placeholder="2490"/></label><label class="span-two">Short description<textarea name="description" rows="3" placeholder="What makes this piece special?"></textarea></label><label>Sizes<input name="sizes" type="text" placeholder="XS, S, M, L, XL" value="XS, S, M, L, XL"/></label><label>Colour names<input name="colors" type="text" placeholder="Black, Cream" value="As shown"/></label><label class="span-two">Product image<input name="image" type="file" accept="image/*"/><small class="input-help">Upload a JPG, PNG or WEBP. Keep images under 5 MB.</small></label><div class="span-two admin-form-actions"><button type="button" class="button button-outline" data-action="toggle-admin-form">Cancel</button><button type="submit" class="button button-dark">Save product ${icon('arrow', 16)}</button></div></form></section>` : ''}<section class="admin-table-panel" id="admin-products-panel"><div class="admin-panel-heading"><div><span class="eyebrow">THE THREADZ COLLECTION</span><h2>Products <small>${state.products.length}</small></h2></div><button class="text-link" data-action="toggle-admin-form">+ Add a product</button></div><div class="admin-product-list"><div class="admin-list-head"><span>PRODUCT</span><span>CATEGORY</span><span>PRICE</span><span>STATUS</span><span></span></div>${state.products.map((p) => `<div class="admin-product-row"><div class="admin-product-cell"><img src="${esc(p.image)}" alt=""/><div><b>${esc(p.name)}</b><small>ID: ${esc(p.id)}</small></div></div><span>${esc(p.category)}</span><b>${money(p.price)}</b><span class="status-pill">Live</span><button class="remove-product" data-action="delete-product" data-id="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">${icon('trash', 16)}</button></div>`).join('')}</div></section><section class="admin-orders-panel" id="admin-orders-panel"><div class="admin-panel-heading"><div><span class="eyebrow">CUSTOMER CHECKOUTS</span><h2>Recent orders</h2></div></div>${orders.length ? orders.slice().reverse().slice(0, 5).map((o) => `<div class="admin-order-row"><b>${esc(o.id)}</b><span>${esc(o.customerName || o.customer || 'Threadz customer')}</span><span>${esc(o.paymentMethod || 'COD')}</span><b>${money(o.total)}</b><span class="status-pill">${esc(o.status || 'Placed')}</span></div>`).join('') : `<div class="admin-empty-orders"><span>${icon('bag', 24)}</span><b>No orders yet.</b><small>New customer orders will show up here.</small></div>`}</section></section></main>`;
 }
 
 function render() {
@@ -709,6 +743,8 @@ appRoot.addEventListener('click', async (event) => {
     else if (action === 'toggle-admin-form') { state.adminFormOpen = !state.adminFormOpen; render(); }
     else if (action === 'admin-products') { document.querySelector('#admin-products-panel')?.scrollIntoView({ behavior: 'smooth' }); }
     else if (action === 'admin-orders') { document.querySelector('#admin-orders-panel')?.scrollIntoView({ behavior: 'smooth' }); }
+    else if (action === 'admin-social') { state.socialFormOpen = true; render(); document.querySelector('#admin-social-panel')?.scrollIntoView({behavior:'smooth'}); }
+    else if (action === 'toggle-social-form') { state.socialFormOpen = !state.socialFormOpen; render(); }
     else if (action === 'admin-exit') { location.hash = '#home'; }
     else if (action === 'delete-product') await deleteProduct(el.dataset.id);
   } catch (error) {
@@ -733,6 +769,9 @@ appRoot.addEventListener('submit', async (event) => {
     button.disabled = true; button.textContent = 'Creating your order…';
     try { await submitCheckout(form); }
     catch (error) { setNotice(error.message || 'Checkout could not be completed.', 'error'); render(); }
+  } else if (form.id === 'admin-social-form') {
+    event.preventDefault();
+    try { await saveSocialAccounts(form); } catch (error) { setNotice(error.message || 'Could not save social links.', 'error'); render(); }
   } else if (form.id === 'admin-product-form') {
     event.preventDefault();
     const button = form.querySelector('[type="submit"]'); button.disabled = true; button.textContent = 'Saving…';
