@@ -475,6 +475,13 @@ function readableAuthError(error) {
   if (code.includes('weak-password')) return 'Choose a password with at least 6 characters.';
   if (code.includes('invalid-email')) return 'Please enter a valid email address.';
   if (code.includes('popup-closed')) return 'Google sign-in was closed before it finished.';
+  if (code.includes('popup-blocked')) return 'Your browser blocked the Google sign-in window. Allow pop-ups and try again.';
+  if (code.includes('unauthorized-domain')) return 'This website domain is not authorized in Firebase Authentication. Add threadz-kappa.vercel.app under Authentication → Settings → Authorized domains.';
+  if (code.includes('operation-not-allowed')) return 'Google sign-in is not enabled. Turn on the Google provider in Firebase Authentication → Sign-in method.';
+  if (code.includes('invalid-oauth-client-id')) return 'Google OAuth is not configured correctly. Check the Web client ID and secret in Firebase Authentication → Google provider.';
+  if (code.includes('internal-error')) return 'Firebase could not complete Google sign-in. Check that the Google provider is enabled and its Web OAuth client ID/secret match Google Cloud. See the browser console for the underlying diagnostic.';
+  if (code.includes('network-request-failed')) return 'The sign-in request could not reach Google/Firebase. Check your connection and try again.';
+  if (code.includes('web-storage-unsupported')) return 'This browser is blocking the storage needed for sign-in. Open Threadz in Chrome and enable site storage.';
   if (code.includes('invalid-phone-number')) return 'That mobile number is not valid. Include the country code, such as +91.';
   if (code.includes('too-many-requests')) return 'Too many attempts. Please wait a while before requesting another code.';
   if (code.includes('invalid-verification-code')) return 'That SMS code is incorrect. Check it and try again.';
@@ -489,7 +496,19 @@ async function googleSignIn() {
     if (firebaseConfigured && state.services) {
       const a = state.services.authSdk;
       const provider = new a.GoogleAuthProvider();
-      const result = await a.signInWithPopup(state.services.auth, provider);
+      provider.setCustomParameters({ prompt: 'select_account' });
+      let result;
+      try {
+        result = await a.signInWithPopup(state.services.auth, provider);
+      } catch (popupError) {
+        // A redirect is a safe fallback only when the browser explicitly blocks
+        // or does not support the popup. Do not mask server/OAuth configuration errors.
+        if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(popupError?.code)) {
+          await a.signInWithRedirect(state.services.auth, provider);
+          return;
+        }
+        throw popupError;
+      }
       await loadProfile(result.user);
       state.currentUser = result.user;
     } else {
@@ -501,6 +520,12 @@ async function googleSignIn() {
     if (state.returnToCheckout) { state.returnToCheckout = false; location.hash = '#checkout'; }
     else location.hash = '#account';
   } catch (error) {
+    console.error('Threadz Google sign-in failed:', {
+      code: error?.code,
+      message: error?.message,
+      originalError: error?.customData?.originalError,
+      serverResponse: error?.customData?._tokenResponse || error?.customData?.serverResponse,
+    });
     state.authError = readableAuthError(error);
     render();
   }
