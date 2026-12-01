@@ -120,6 +120,7 @@ async function start() {
 
   try {
     state.services = await connectFirebase();
+    await loadSocialAccounts();
     const { authSdk, auth, db } = state.services;
     authSdk.onAuthStateChanged(auth, async (user) => {
       state.currentUser = user;
@@ -151,7 +152,7 @@ async function loadProfile(user) {
   } else {
     state.profile = snap.data();
   }
-  if (state.profile?.role === 'admin') await loadSocialAccounts();
+  await loadSocialAccounts();
 }
 
 async function loadOrders() {
@@ -195,7 +196,7 @@ async function saveSocialAccounts(form) {
 }
 async function loadSocialAccounts() {
   try {
-    if (state.services && state.currentUser && isAdmin()) {
+    if (state.services) {
       const { db, dbSdk } = state.services;
       const snap = await dbSdk.getDoc(dbSdk.doc(db, 'storeSettings', 'social'));
       if (snap.exists() && Array.isArray(snap.data().channels)) {
