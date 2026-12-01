@@ -116,7 +116,7 @@ async function start() {
   // Load the local preview session first. Production auth state replaces it below.
   if (!firebaseConfigured) {
     const saved = readJSON(SESSION_KEY, null);
-    if (saved) state.currentUser = saved;
+    if (saved) { state.currentUser = saved; state.profile = readJSON('threadz-demo-profile-v1', { displayName: saved.displayName || '', email: saved.email || '', role: 'user' }); }
     const demoProducts = readJSON('threadz-demo-products-v1', []);
     if (demoProducts.length) state.products = [...demoProducts, ...starterProducts];
     state.orders = readJSON('threadz-demo-orders-v1', []);
@@ -790,7 +790,7 @@ appRoot.addEventListener('submit', async (event) => {
       const city = String(data.get('city') || '').trim();
       const pincode = String(data.get('pincode') || '').trim();
       const stateName = String(data.get('state') || '').trim();
-      if (pincode && !/^\\d{6}$/.test(pincode)) throw new Error('Enter a valid 6-digit PIN code.');
+      if (pincode && !/^\d{6}$/.test(pincode)) throw new Error('Enter a valid 6-digit PIN code.');
       const defaultAddress = { name: displayName, phone: phoneNumber, address, city, pincode, state: stateName };
       const defaultPaymentMethod = String(data.get('defaultPaymentMethod') || 'razorpay');
       if (firebaseConfigured && state.services && state.currentUser) {
