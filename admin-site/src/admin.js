@@ -1,19 +1,134 @@
 import './style.css';
-const config={apiKey:'AIzaSyBpQDmmLMwa8WxuAUCZOVyIv4bDOGxchhc',authDomain:'threadz-clothes.firebaseapp.com',projectId:'threadz-clothes',storageBucket:'threadz-clothes.firebasestorage.app',messagingSenderId:'1022110511583',appId:'1:1022110511583:web:fb26b7b93f090275ba946a',measurementId:'G-PNMWY43K98'};
-const root=document.querySelector('#app'),v='13.4.0';let F,me,profile,page='overview',users=[],products=[],orders=[];const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(+n||0),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function start(){const [A,U,D]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${v}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`)]);const app=A.initializeApp(config);F={auth:U.getAuth(app),db:D.getFirestore(app),U,D};U.onAuthStateChanged(F.auth,async user=>{me=user;if(!user)return login();try{const s=await D.getDoc(D.doc(F.db,'users',user.uid));profile=s.exists()?s.data():{};if(profile.role!=='admin'){await U.signOut(F.auth);return login('This account is not authorised for the admin site.');}await refresh();shell();}catch(e){login(e.message)}})}
-async function refresh(){const D=F.D,[u,p,o]=await Promise.all([D.getDocs(D.collection(F.db,'users')),D.getDocs(D.collection(F.db,'products')),D.getDocs(D.collection(F.db,'orders'))]);users=u.docs.map(x=>({id:x.id,...x.data()}));products=p.docs.map(x=>({id:x.id,...x.data()}));orders=o.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))}
-function login(msg=''){root.innerHTML=`<main class="login"><section><div class="brand">THREADZ<small>ADMIN PORTAL</small></div><p class="eyebrow">PRIVATE WORKSPACE</p><h1>Welcome back.</h1><p class="muted">Sign in with an authorised administrator account.</p>${msg?`<p class="error">${safe(msg)}</p>`:''}<form id="login"><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" required></label><button>Sign in</button></form><small>Admin access is verified using the Firestore role field.</small></section></main>`;document.querySelector('#login').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await F.U.signInWithEmailAndPassword(F.auth,f.get('email'),f.get('password'))}catch(x){login(x.message)}}}
-const nav=[['overview','Overview'],['products','Products'],['orders','Orders'],['users','Users'],['settings','Settings']];
-function shell(){root.innerHTML=`<div class="layout"><aside><a class="brand">THREADZ<small>ADMIN</small></a><p class="eyebrow">WORKSPACE</p><nav>${nav.map(([id,n])=>`<button data-page="${id}" class="${page===id?'active':''}">${n}${id==='users'?'<i>'+users.length+'</i>':''}</button>`).join('')}</nav><div class="signed"><b>${safe(profile.name||'Administrator')}</b><small>${safe(me.email)}</small><button id="logout">Sign out ↗</button></div></aside><main><header><div><p class="eyebrow">THREADZ CONTROL CENTRE</p><h1>${nav.find(x=>x[0]===page)[1]}</h1></div><a href="https://threadz-kappa.vercel.app" target="_blank">Open storefront ↗</a></header><div id="content">${view()}</div></main></div>`;document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;shell()});document.querySelector('#logout').onclick=()=>F.U.signOut(F.auth);bind()}
-function view(){if(page==='overview')return `<div class="stats"><article><small>PRODUCTS</small><b>${products.length}</b></article><article><small>CUSTOMERS</small><b>${users.filter(x=>x.role!=='admin').length}</b></article><article><small>ORDERS</small><b>${orders.length}</b></article><article><small>ORDER VALUE</small><b>${money(orders.reduce((s,x)=>s+(+x.total||0),0))}</b></article></div><section class="panel"><h2>Recent orders</h2>${orderTable(orders.slice(0,8))}</section><div class="shortcuts"><button data-go="products">＋ Add product</button><button data-go="users">♙ Manage users</button><button data-go="orders">▤ View orders</button></div>`;
-if(page==='products')return `<section class="panel"><div class="panelhead"><h2>Product catalogue</h2><button id="add">＋ Add product</button></div><div id="form"></div>${productTable()}</section>`;
-if(page==='users')return `<section class="panel"><div class="panelhead"><h2>Customer accounts</h2><input id="search" placeholder="Search users"></div><div id="userlist">${userTable(users)}</div><p class="hint">Removing a profile does not delete its Firebase Authentication login or order history.</p></section>`;
-if(page==='orders')return `<section class="panel"><h2>All orders</h2>${orderTable(orders)}</section>`;
-return `<section class="panel"><h2>Workspace settings</h2><p>Customer storefront and admin dashboard are deployed as separate Vercel projects.</p><p>Admin access requires users/{uid}.role = admin in Firestore.</p><p>Live online payment collection requires configured Razorpay credentials.</p><p>Signed in as: ${safe(me.email)}</p></section>`}
-function productTable(){return `<div class="tablewrap"><table><tr><th>PRODUCT</th><th>CATEGORY</th><th>PRICE</th><th>STOCK</th><th></th></tr>${products.map(p=>`<tr><td>${safe(p.name)}</td><td>${safe(p.category)}</td><td>${money(p.price)}</td><td>${safe(p.stock??'—')}</td><td><button class="link" data-edit="${p.id}">Edit</button> <button class="link danger" data-del="${p.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No products.</td></tr>'}</table></div>`}
-function userTable(list){return `<div class="tablewrap"><table><tr><th>NAME / EMAIL</th><th>USER ID</th><th>ROLE</th><th>PHONE</th><th></th></tr>${list.map(u=>`<tr><td><b>${safe(u.name||u.displayName||'Customer')}</b><small>${safe(u.email)}</small></td><td class="mono">${safe(u.id)}</td><td>${safe(u.role||'user')}</td><td>${safe(u.phone||'—')}</td><td>${u.role==='admin'?'':`<button class="link danger" data-userdel="${u.id}">Remove</button>`}</td></tr>`).join('')||'<tr><td colspan="5">No users found.</td></tr>'}</table></div>`}
-function orderTable(list){return `<div class="tablewrap"><table><tr><th>ORDER ID</th><th>CUSTOMER</th><th>DATE</th><th>PAYMENT</th><th>STATUS</th><th>TOTAL</th></tr>${list.map(o=>`<tr><td class="mono">${safe(o.id)}</td><td>${safe(o.customerName||o.customerEmail||o.userId)}</td><td>${safe((o.createdAt||'').slice(0,10))}</td><td>${safe(o.paymentMethod||'—')}<small>${safe(o.paymentStatus||'')}</small></td><td>${safe(o.status||'Placed')}</td><td>${money(o.total)}</td></tr>`).join('')||'<tr><td colspan="6">No orders yet.</td></tr>'}</table></div>`}
-function bind(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{page=b.dataset.go;shell()});const s=document.querySelector('#search');if(s)s.oninput=()=>document.querySelector('#userlist').innerHTML=userTable(users.filter(u=>[u.name,u.email,u.id].join(' ').toLowerCase().includes(s.value.toLowerCase())));document.querySelectorAll('[data-userdel]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this customer profile?')){await F.D.deleteDoc(F.D.doc(F.db,'users',b.dataset.userdel));await refresh();shell()}});const add=document.querySelector('#add');if(add)add.onclick=()=>productForm();document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>productForm(products.find(p=>p.id===b.dataset.edit)));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this product?')){await F.D.deleteDoc(F.D.doc(F.db,'products',b.dataset.del));await refresh();shell()}})}
-function productForm(p={}){const el=document.querySelector('#form');el.innerHTML=`<form id="productform" class="productform"><input name="name" placeholder="Product name" required value="${safe(p.name)}"><select name="category">${['Men','Women','Kids','Accessories'].map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select><input name="price" type="number" min="1" placeholder="Price (INR)" required value="${safe(p.price)}"><input name="compareAt" type="number" placeholder="Compare-at price" value="${safe(p.compareAt)}"><input name="stock" type="number" placeholder="Stock" value="${safe(p.stock??0)}"><input name="image" type="url" placeholder="Image URL" value="${safe(p.image)}"><textarea name="description" placeholder="Description">${safe(p.description)}</textarea><button>Save product</button><button type="button" class="secondary" id="cancel">Cancel</button></form>`;document.querySelector('#cancel').onclick=()=>el.innerHTML='';document.querySelector('#productform').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),data={name:f.get('name').trim(),category:f.get('category'),price:+f.get('price'),compareAt:+f.get('compareAt')||0,stock:+f.get('stock')||0,image:f.get('image').trim(),description:f.get('description').trim(),updatedAt:new Date().toISOString()};try{if(p.id)await F.D.updateDoc(F.D.doc(F.db,'products',p.id),data);else await F.D.addDoc(F.D.collection(F.db,'products'),{...data,createdAt:new Date().toISOString()});await refresh();shell()}catch(x){alert(x.message)}}}
-start().catch(e=>login(e.message));
+
+const config = {
+  apiKey: 'AIzaSyBpQDmmLMwa8WxuAUCZOVyIv4bDOGxchhc',
+  authDomain: 'threadz-clothes.firebaseapp.com',
+  projectId: 'threadz-clothes',
+  storageBucket: 'threadz-clothes.firebasestorage.app',
+  messagingSenderId: '1022110511583',
+  appId: '1:1022110511583:web:fb26b7b93f090275ba946a',
+  measurementId: 'G-PNMWY43K98'
+};
+const root = document.querySelector('#app');
+const version = '13.4.0';
+const money = n => new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(Number(n)||0);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sdk, user, profile={}, page='overview', products=[], customers=[], orders=[], social={}, confirmation=null, verifier=null, editingId=null;
+
+async function init() {
+  const [A,U,D,S] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${version}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${version}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${version}/firebase-firestore.js`),
+    import(`https://www.gstatic.com/firebasejs/${version}/firebase-storage.js`)
+  ]);
+  const app=A.initializeApp(config);
+  sdk={auth:U.getAuth(app),db:D.getFirestore(app),storage:S.getStorage(app),U,D,S};
+  U.onAuthStateChanged(sdk.auth, async current => {
+    user=current;
+    if (!current) return login();
+    try {
+      const ref=D.doc(sdk.db,'users',current.uid);
+      let snap=await D.getDoc(ref);
+      if (!snap.exists()) {
+        await D.setDoc(ref,{displayName:current.displayName||'',email:current.email||'',phoneNumber:current.phoneNumber||'',role:'user',createdAt:new Date().toISOString()});
+        snap=await D.getDoc(ref);
+      }
+      profile=snap.data()||{};
+      if (profile.role !== 'admin') {
+        await U.signOut(sdk.auth);
+        return login('This account is not approved for administrator access. Ask the store owner to set users/{your UID}.role to admin.');
+      }
+      await reload();
+      render();
+    } catch(e) { login(readable(e)); }
+  });
+}
+function readable(e) {
+  const map={'auth/invalid-credential':'Email or password is incorrect.','auth/user-not-found':'No account found. Create an account first.','auth/email-already-in-use':'This email already has an account. Sign in instead.','auth/weak-password':'Use a password with at least 6 characters.','auth/invalid-phone-number':'Enter a valid phone number with country code.','auth/too-many-requests':'Too many attempts. Please wait and try again.','auth/popup-closed-by-user':'Google sign-in was cancelled.'};
+  return map[e?.code] || e?.message || 'Something went wrong. Please try again.';
+}
+function login(message='') {
+  root.innerHTML=`<main class="auth-page"><section class="auth-card">
+    <div class="brand-mark">T<span>z</span></div><div class="eyebrow">THREADZ · ADMIN PORTAL</div>
+    <h1 id="auth-title">Welcome back.</h1><p class="muted" id="auth-subtitle">Sign in to manage your store.</p>
+    ${message?`<div class="notice error">${esc(message)}</div>`:''}
+    <div class="auth-tabs"><button class="selected" data-mode="signin">Sign in</button><button data-mode="signup">Create account</button></div>
+    <form id="email-auth"><label id="name-wrap" class="hidden">Your name<input name="name" autocomplete="name" placeholder="Full name"></label>
+      <label>Email address<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <button class="primary full" type="submit" id="email-submit">Sign in with email</button></form>
+    <div class="or"><span>or continue with</span></div>
+    <button class="secondary full" id="google-login"><span class="google-g">G</span> Continue with Google</button>
+    <div class="phone-box"><label>Phone number<input id="phone-number" type="tel" placeholder="+91 98765 43210" autocomplete="tel"></label><div id="recaptcha-container"></div><button class="secondary full" id="send-code">Send SMS verification code</button>
+      <form id="otp-form" class="hidden"><label>6-digit verification code<input id="otp-code" inputmode="numeric" maxlength="6" placeholder="123456"></label><button class="primary full">Verify phone number</button></form></div>
+    <p class="auth-foot">New accounts are created as customers. An administrator must approve access in Firestore before the dashboard opens.</p>
+  </section></main>`;
+  let mode='signin';
+  const title=document.querySelector('#auth-title'),sub=document.querySelector('#auth-subtitle'),nameWrap=document.querySelector('#name-wrap'),submit=document.querySelector('#email-submit');
+  const setMode=m=>{mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));nameWrap.classList.toggle('hidden',m!=='signup');nameWrap.querySelector('input').required=m==='signup';title.textContent=m==='signup'?'Create your account.':'Welcome back.';sub.textContent=m==='signup'?'Register first; admin access is granted separately.':'Sign in to manage your store.';submit.textContent=m==='signup'?'Create account with email':'Sign in with email';};
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+  document.querySelector('#email-auth').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{if(mode==='signup'){const c=await sdk.U.createUserWithEmailAndPassword(sdk.auth,String(f.get('email')).trim(),f.get('password'));const name=String(f.get('name')).trim();if(name)await sdk.U.updateProfile(c.user,{displayName:name});await sdk.D.setDoc(sdk.D.doc(sdk.db,'users',c.user.uid),{displayName:name,email:c.user.email||'',phoneNumber:'',role:'user',createdAt:new Date().toISOString()},{merge:true});await sdk.U.signOut(sdk.auth);login('Account created. An existing administrator must approve your account before you can enter the admin portal.');}else await sdk.U.signInWithEmailAndPassword(sdk.auth,String(f.get('email')).trim(),f.get('password'));}catch(x){login(readable(x));}};
+  document.querySelector('#google-login').onclick=async()=>{try{const provider=new sdk.U.GoogleAuthProvider();await sdk.U.signInWithPopup(sdk.auth,provider);}catch(e){login(readable(e));}};
+  document.querySelector('#send-code').onclick=async()=>{const phone=document.querySelector('#phone-number').value.trim().replace(/[\s()-]/g,'');if(!/^\+[1-9]\d{7,14}$/.test(phone)){login('Enter your phone with country code, for example +91 98765 43210.');return;}try{if(verifier){verifier.clear();verifier=null;}verifier=new sdk.U.RecaptchaVerifier(sdk.auth,'recaptcha-container',{size:'normal'});await verifier.render();confirmation=await sdk.U.signInWithPhoneNumber(sdk.auth,phone,verifier);document.querySelector('#otp-form').classList.remove('hidden');document.querySelector('#send-code').textContent='Code sent — resend';}catch(e){login(readable(e));}};
+  document.querySelector('#otp-form').onsubmit=async e=>{e.preventDefault();try{await confirmation.confirm(document.querySelector('#otp-code').value.trim());}catch(x){login(readable(x));}};
+}
+async function reload(){
+  const D=sdk.D;
+  const [u,p,o,s]=await Promise.all([
+    D.getDocs(D.collection(sdk.db,'users')),D.getDocs(D.collection(sdk.db,'products')),
+    D.getDocs(D.collection(sdk.db,'orders')),D.getDoc(D.doc(sdk.db,'settings','social'))
+  ]);
+  customers=u.docs.map(x=>({id:x.id,...x.data()}));
+  products=p.docs.map(x=>({id:x.id,...x.data()}));
+  orders=o.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  social=s.exists()?s.data():{};
+}
+const nav=[['overview','Overview'],['products','Products'],['orders','Orders'],['customers','Customers'],['social','Social links']];
+function render(){
+  root.innerHTML=`<div class="app-shell"><aside class="sidebar"><a class="brand-lockup" href="#"><span class="brand-mark">T<span>z</span></span><span>THREADZ<small>ADMIN STUDIO</small></span></a><div class="nav-label">MANAGE STORE</div><nav>${nav.map(([id,label])=>`<button data-page="${id}" class="${page===id?'active':''}"><span>${label}</span><small>${id==='products'?products.length:id==='orders'?orders.length:id==='customers'?customers.filter(x=>x.role!=='admin').length:''}</small></button>`).join('')}</nav><div class="sidebar-bottom"><div class="admin-avatar">${esc((profile.displayName||user.email||'A').slice(0,1).toUpperCase())}</div><div class="admin-identity"><b>${esc(profile.displayName||'Store administrator')}</b><small>${esc(user.email||user.phoneNumber||'Verified account')}</small></div><button id="logout" class="logout">Sign out ↗</button></div></aside>
+  <main class="main-area"><header class="topbar"><div><div class="eyebrow">THREADZ CONTROL CENTRE</div><h1>${nav.find(x=>x[0]===page)?.[1]||'Overview'}</h1></div><div class="top-actions"><span class="live-dot">Connected</span><a class="store-link" href="https://threadz-kappa.vercel.app" target="_blank" rel="noreferrer">View storefront ↗</a></div></header><div id="page-content">${pageView()}</div></main></div>`;
+  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;render();});
+  document.querySelector('#logout').onclick=()=>sdk.U.signOut(sdk.auth);
+  bindPage();
+}
+function stats(){return `<div class="stats-grid"><article><span>PRODUCTS</span><b>${products.length}</b><small>In your catalogue</small></article><article><span>CUSTOMERS</span><b>${customers.filter(x=>x.role!=='admin').length}</b><small>Registered accounts</small></article><article><span>ORDERS</span><b>${orders.length}</b><small>All store orders</small></article><article><span>GROSS ORDER VALUE</span><b>${money(orders.reduce((n,o)=>n+(Number(o.total)||0),0))}</b><small>Based on recorded orders</small></article></div>`;}
+function pageView(){
+ if(page==='overview')return stats()+`<section class="panel"><div class="panel-heading"><div><div class="eyebrow">LATEST ACTIVITY</div><h2>Recent orders</h2></div><button class="text-button" data-jump="orders">All orders ↗</button></div>${orderTable(orders.slice(0,7))}</section><div class="quick-grid"><button data-jump="products">＋ Add or edit products</button><button data-jump="customers">♙ View customer accounts</button><button data-jump="social">◎ Update social links</button></div>`;
+ if(page==='products')return `<section class="panel"><div class="panel-heading"><div><div class="eyebrow">CATALOGUE MANAGEMENT</div><h2>Products <small>${products.length}</small></h2></div><button class="primary" id="add-product">＋ Add product</button></div><div id="product-form"></div>${productTable()}</section>`;
+ if(page==='orders')return `<section class="panel"><div class="panel-heading"><div><div class="eyebrow">CUSTOMER CHECKOUTS</div><h2>All orders</h2></div><input id="order-search" class="search-input" placeholder="Search order or customer"></div><div id="orders-table">${orderTable(orders)}</div></section>`;
+ if(page==='customers')return `<section class="panel"><div class="panel-heading"><div><div class="eyebrow">CUSTOMER DIRECTORY</div><h2>Customers <small>${customers.filter(x=>x.role!=='admin').length}</small></h2></div><input id="customer-search" class="search-input" placeholder="Search name, email or user ID"></div><div id="customers-table">${customerTable(customers)}</div></section>`;
+ return `<section class="panel"><div class="eyebrow">BRAND PRESENCE</div><h2>Social media links</h2><p class="muted">These URLs are stored in Firestore and can be used by the storefront footer.</p><form id="social-form" class="social-form">${[['instagram','Instagram URL'],['facebook','Facebook URL'],['twitter','X / Twitter URL'],['youtube','YouTube URL']].map(([k,l])=>`<label>${l}<input type="url" name="${k}" value="${esc(social[k]||'')}" placeholder="https://"></label>`).join('')}<button class="primary">Save social links</button><p class="form-message" id="social-message"></p></form></section>`;
+}
+function productTable(){return `<div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>PRICE</th><th>DISCOUNT</th><th>STOCK</th><th>ACTIONS</th></tr></thead><tbody>${products.map(p=>{const old=Number(p.oldPrice||p.compareAt)||0,price=Number(p.price)||0,discount=old>price&&old?Math.round((1-price/old)*100):0;return `<tr><td><div class="product-cell"><img src="${esc(p.image||'')}" alt=""><span><b>${esc(p.name)}</b><small>${esc(p.id)}</small></span></div></td><td>${esc(p.category||'—')}</td><td>${money(price)}</td><td>${discount?discount+'%':'—'}</td><td>${esc(p.stock??'—')}</td><td><button class="text-button" data-edit="${esc(p.id)}">Edit</button><button class="text-button danger" data-delete="${esc(p.id)}">Delete</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No products yet. Add your first product.</td></tr>'}</tbody></table></div>`;}
+function customerTable(list){return `<div class="table-wrap"><table><thead><tr><th>CUSTOMER</th><th>USER ID</th><th>PHONE</th><th>ROLE</th><th>ORDERS</th></tr></thead><tbody>${list.filter(x=>x.role!=='admin').map(c=>{const count=orders.filter(o=>o.userId===c.id).length;return `<tr><td><b>${esc(c.displayName||c.name||'Threadz customer')}</b><small>${esc(c.email||'')}</small></td><td class="mono">${esc(c.id)}</td><td>${esc(c.phoneNumber||c.phone||'—')}</td><td><span class="status">${esc(c.role||'user')}</span></td><td>${count}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No customer accounts found.</td></tr>'}</tbody></table></div>`;}
+function orderTable(list){return `<div class="table-wrap"><table><thead><tr><th>ORDER ID</th><th>CUSTOMER / USER ID</th><th>DATE</th><th>PAYMENT DETAILS</th><th>STATUS</th><th>TOTAL</th><th></th></tr></thead><tbody>${list.map(o=>`<tr><td class="mono">${esc(o.id)}</td><td>${esc(o.customerName||o.customer||o.userId||'—')}<small>${esc(o.email||o.customerEmail||'')}</small></td><td>${esc(o.createdAt?new Date(o.createdAt).toLocaleDateString('en-IN'):'—')}</td><td>${esc(o.paymentMethod||'—')}<small>${esc(o.paymentStatus||'')}${o.paymentId?' · '+esc(o.paymentId):''}</small></td><td><select class="status-select" data-order-status="${esc(o.id)}">${['Placed','Processing','Shipped','Delivered','Cancelled'].map(s=>`<option ${(o.status||'Placed')===s?'selected':''}>${s}</option>`).join('')}</select></td><td><b>${money(o.total)}</b></td><td><button class="text-button" data-details="${esc(o.id)}">Details</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No orders have been placed yet.</td></tr>'}</tbody></table></div>`;}
+function bindPage(){
+ document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{page=b.dataset.jump;render();});
+ const add=document.querySelector('#add-product');if(add)add.onclick=()=>productForm();
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>productForm(products.find(p=>p.id===b.dataset.edit)));
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this product from the catalogue?'))return;try{await sdk.D.deleteDoc(sdk.D.doc(sdk.db,'products',b.dataset.delete));await reload();render();}catch(e){alert(readable(e));}});
+ const cs=document.querySelector('#customer-search');if(cs)cs.oninput=()=>document.querySelector('#customers-table').innerHTML=customerTable(customers.filter(c=>[c.displayName,c.name,c.email,c.id,c.phoneNumber].join(' ').toLowerCase().includes(cs.value.toLowerCase())));
+ const os=document.querySelector('#order-search');if(os)os.oninput=()=>document.querySelector('#orders-table').innerHTML=orderTable(orders.filter(o=>[o.id,o.userId,o.customerName,o.email].join(' ').toLowerCase().includes(os.value.toLowerCase())));
+ document.querySelectorAll('[data-order-status]').forEach(s=>s.onchange=async()=>{try{await sdk.D.updateDoc(sdk.D.doc(sdk.db,'orders',s.dataset.orderStatus),{status:s.value,updatedAt:new Date().toISOString()});const o=orders.find(x=>x.id===s.dataset.orderStatus);if(o)o.status=s.value;}catch(e){alert(readable(e));}});
+ document.querySelectorAll('[data-details]').forEach(b=>b.onclick=()=>{const o=orders.find(x=>x.id===b.dataset.details);alert('Order: '+o.id+'\nUser ID: '+(o.userId||'—')+'\nPayment: '+(o.paymentMethod||'—')+'\nPayment status: '+(o.paymentStatus||'—')+'\nTransaction ID: '+(o.paymentId||o.razorpayPaymentId||'—')+'\nTotal: '+money(o.total)+'\nItems: '+JSON.stringify(o.items||[]));});
+ const sf=document.querySelector('#social-form');if(sf)sf.onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(sf));try{await sdk.D.setDoc(sdk.D.doc(sdk.db,'settings','social'),{...data,updatedAt:new Date().toISOString()},{merge:true});social=data;document.querySelector('#social-message').textContent='Social links saved.';}catch(x){document.querySelector('#social-message').textContent=readable(x);}};
+}
+function productForm(p={}){
+ editingId=p.id||null;const box=document.querySelector('#product-form');
+ box.innerHTML=`<form id="product-editor" class="product-editor"><div class="editor-title"><b>${p.id?'Edit product':'Add a new product'}</b><button type="button" class="text-button" id="close-editor">Close ×</button></div><div class="form-grid">
+ <label>Product name<input name="name" required value="${esc(p.name||'')}" placeholder="e.g. Everyday cotton shirt"></label>
+ <label>Category<select name="category">${['Men','Women','Kids','Accessories'].map(x=>`<option ${p.category===x?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label>Price (₹)<input name="price" type="number" min="1" required value="${esc(p.price??'')}"></label>
+ <label>Original price (₹)<input name="oldPrice" type="number" min="0" value="${esc(p.oldPrice??p.compareAt??'')}"></label>
+ <label>Stock quantity<input name="stock" type="number" min="0" value="${esc(p.stock??0)}"></label>
+ <label>SKU<input name="sku" value="${esc(p.sku||'')}" placeholder="Optional SKU"></label>
+ <label class="wide">Product photo<input name="imageFile" type="file" accept="image/*"><small>Choose a JPG, PNG or WEBP image. Existing image is retained if no new file is selected.</small><input name="image" type="url" value="${esc(p.image||'')}" placeholder="Or paste an image URL"></label>
+ <label class="wide">Description<textarea name="description" rows="3">${esc(p.description||'')}</textarea></label>
+ <label>Sizes<input name="sizes" value="${esc((p.sizes||[]).join(', '))}" placeholder="S, M, L, XL"></label>
+ <label>Colours<input name="colors" value="${esc((p.colors||[]).join(', '))}" placeholder="Black, Blue"></label>
+ </div><div class="editor-actions"><button type="button" class="secondary" id="cancel-editor">Cancel</button><button class="primary" id="save-product">Save product</button></div><p id="editor-message" class="form-message"></p></form>`;
+ document.querySelector('#close-editor').onclick=document.querySelector('#cancel-editor').onclick=()=>box.innerHTML='';
+ document.querySelector('#product-editor').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f),btn=document.querySelector('#save-product'),msg=document.querySelector('#editor-message');btn.disabled=true;btn.textContent='Saving…';try{let image=String(fd.get('image')||'').trim();const file=fd.get('imageFile');if(file&&file.size){if(file.size>5*1024*1024)throw new Error('Image must be 5 MB or smaller.');const path='products/'+user.uid+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const ref=sdk.S.ref(sdk.storage,path);await sdk.S.uploadBytes(ref,file);image=await sdk.S.getDownloadURL(ref);}const data={name:String(fd.get('name')).trim(),category:fd.get('category'),price:Number(fd.get('price')),oldPrice:Number(fd.get('oldPrice'))||0,stock:Number(fd.get('stock'))||0,sku:String(fd.get('sku')).trim(),image,description:String(fd.get('description')).trim(),sizes:String(fd.get('sizes')).split(',').map(x=>x.trim()).filter(Boolean),colors:String(fd.get('colors')).split(',').map(x=>x.trim()).filter(Boolean),updatedAt:new Date().toISOString()};if(editingId)await sdk.D.updateDoc(sdk.D.doc(sdk.db,'products',editingId),data);else await sdk.D.addDoc(sdk.D.collection(sdk.db,'products'),{...data,createdAt:new Date().toISOString()});await reload();page='products';render();}catch(x){msg.textContent=readable(x);btn.disabled=false;btn.textContent='Save product';}};
+}
+init().catch(e=>login(readable(e)));
