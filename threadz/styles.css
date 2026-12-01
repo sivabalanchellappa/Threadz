@@ -86,3 +86,11 @@ img{height:auto}
 .social-pending{font-size:9px;color:#bfb1a7;letter-spacing:.02em}
 @media(max-width:760px){.social-marketing-section{padding:57px 0 60px}.social-marketing-head{align-items:start;flex-direction:column;gap:14px}.social-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.social-channel-card{grid-template-columns:36px minmax(0,1fr);gap:9px;padding:13px}.social-channel-mark{width:36px;height:36px;border-radius:11px;font-size:18px}.social-channel-copy h3{font-size:11px}.social-channel-copy p{font-size:8px}.social-channel-action{font-size:8px}}
 @media(max-width:360px){.social-channel-grid{grid-template-columns:1fr}.social-channel-card{grid-template-columns:42px minmax(0,1fr)}.social-channel-mark{width:40px;height:40px}}
+
+.admin-social-summary{margin-top:24px}
+.admin-social-list{display:grid;gap:0}
+.admin-social-row{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:16px;align-items:center;padding:13px 0;border-top:1px solid #eee5de;font-size:12px}
+.admin-social-row span:nth-child(2){overflow-wrap:anywhere;color:#857970}
+.social-admin-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.social-admin-form input{width:100%;min-width:0}
+@media(max-width:620px){.admin-social-row{grid-template-columns:1fr;gap:6px}.social-admin-form{grid-template-columns:1fr}}
