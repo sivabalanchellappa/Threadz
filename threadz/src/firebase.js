@@ -40,7 +40,13 @@ export async function connectFirebase() {
     isTokenAutoRefreshEnabled: true,
   });
 
-  const auth = authSdk.getAuth(app);
+  // Prefer browser-local persistence and fall back to in-memory storage on
+  // browsers where local storage is unavailable. This avoids IndexedDB-only
+  // persistence failures that can surface as auth/internal-error on mobile.
+  const auth = authSdk.initializeAuth(app, {
+    persistence: [authSdk.browserLocalPersistence, authSdk.inMemoryPersistence],
+    popupRedirectResolver: authSdk.browserPopupRedirectResolver,
+  });
   const db = dbSdk.getFirestore(app);
   const storage = storageSdk.getStorage(app);
 
