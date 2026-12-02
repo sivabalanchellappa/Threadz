@@ -1,17 +1,33 @@
-# Threadz — separate storefront and admin site
+# Threadz — responsive fashion commerce platform
 
-- `threadz/` — customer-facing fashion storefront, customer accounts, bag and checkout.
-- `admin-site/` — separate private admin website with Overview, Products, Orders, Users and Settings.
+## Applications
+- `threadz/` — customer storefront with separate login, registration, account, wishlist, cart and checkout flows.
+- `admin-site/` — separately deployed admin portal for product, order and customer management. Admin access is checked using the Firestore `users/{uid}.role === "admin"` profile.
 
-## Vercel projects
+## Frontend stack
+- Vite + JavaScript, with TypeScript domain models and typed entry points.
+- Bootstrap 5 utilities and responsive layout foundations.
+- Custom CSS design system for the Threadz editorial fashion UI.
+- Firebase Authentication, Firestore and Storage remain the production identity/data layer.
 
-| Project | Root Directory | Role |
+## Backend services
+- `services/python-api`: FastAPI recommendation service starter.
+- `services/java-api`: Java 21 / Spring Boot service starter.
+- The Python and Java services are scaffolded source modules. They are **not yet deployed or wired to production Firestore**. Deploy them to a backend host, configure Firebase ID-token verification and set the frontend API URLs before enabling calls from the live storefront.
+- Never expose service-account credentials in browser code.
+
+## Vercel
+| Project | Root directory | Production domain |
 |---|---|---|
-| `threadz` | `threadz` | Customer shop |
-| `threadz-admin` | `admin-site` | Admin dashboard |
+| Storefront | `threadz` | https://threadz-kappa.vercel.app |
+| Admin | `admin-site` | https://threadz-admin.vercel.app |
 
-Both projects build with `npm install`, `npm run build`, output `dist`.
+Both Vercel apps build using `npm install`, `npm run build`, output directory `dist`.
 
-The sites share the Firebase project configured by the storefront. Admin sign-in checks `users/{uid}.role === admin`. Assign the role only to trusted staff in Firebase Console. Firestore rules in `threadz/firestore.rules` govern customer data and product permissions.
+## Local development
+Run `npm install && npm run dev` separately inside `threadz/` and `admin-site/`.
+Run the Python API with `uvicorn main:app --reload --port 8000` from `services/python-api/`.
+Run the Java API with `mvn spring-boot:run` from `services/java-api/`.
 
-The admin portal includes overview metrics, product create/edit/delete, order listing, and a searchable user directory. Removing a user profile does not delete the Firebase Authentication identity or order history. Online UPI/app payments require an active gateway; a displayed payment option alone does not collect money.
+## Security and payments
+Keep Firestore rules restrictive and grant the admin role only to trusted accounts. A payment option in the UI is not proof of payment; live UPI/card payments require a verified payment-gateway integration and server-side signature verification.
