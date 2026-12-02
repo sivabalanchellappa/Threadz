@@ -1,6 +1,5 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import './react-store.css';
-import App from './App';
-createRoot(document.getElementById('app')!).render(<React.StrictMode><App /></React.StrictMode>);
+if (new URLSearchParams(location.search).get('react-preview') === '1') {
+  import('./react-entry');
+} else {
+  import('./legacy-entry');
+}
