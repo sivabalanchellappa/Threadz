@@ -1,33 +1,67 @@
-# Threadz — responsive fashion commerce platform
+# Threadz — premium fashion commerce platform
 
-## Applications
-- `threadz/` — customer storefront with separate login, registration, account, wishlist, cart and checkout flows.
-- `admin-site/` — separately deployed admin portal for product, order and customer management. Admin access is checked using the Firestore `users/{uid}.role === "admin"` profile.
+**Brand:** THREADZ — *Style That Moves With You.*
 
-## Frontend stack
-- Vite + JavaScript, with TypeScript domain models and typed entry points.
-- Bootstrap 5 utilities and responsive layout foundations.
-- Custom CSS design system for the Threadz editorial fashion UI.
-- Firebase Authentication, Firestore and Storage remain the production identity/data layer.
+## Repository layout
 
-## Backend services
-- `services/python-api`: FastAPI recommendation service starter.
-- `services/java-api`: Java 21 / Spring Boot service starter.
-- The Python and Java services are scaffolded source modules. They are **not yet deployed or wired to production Firestore**. Deploy them to a backend host, configure Firebase ID-token verification and set the frontend API URLs before enabling calls from the live storefront.
-- Never expose service-account credentials in browser code.
+- `threadz/` — customer storefront (existing Vite application and Firebase integration).
+- `admin-site/` — separately deployable admin portal; admin access is controlled by the Firestore user role.
+- `services/python-api/` — FastAPI service. Milestone 1 adds Firebase ID-token verification, Firestore-backed admin authorization, product read/admin write routes, and admin order listing.
+- `mobile/threadz_app/` — Flutter/Dart application foundation for Android and iOS.
+- `firestore.rules` — existing restrictive Firestore rules.
 
-## Vercel
-| Project | Root directory | Production domain |
-|---|---|---|
-| Storefront | `threadz` | https://threadz-kappa.vercel.app |
-| Admin | `admin-site` | https://threadz-admin.vercel.app |
+## Current implementation status
 
-Both Vercel apps build using `npm install`, `npm run build`, output directory `dist`.
+See [MILESTONES.md](./MILESTONES.md) for delivery status and release gates.
+
+The customer and admin web applications are existing Vite/JavaScript applications with TypeScript model/entry-point files. They have not yet been migrated to the requested React + TypeScript architecture. The Flutter directory is currently an app shell, not a complete shopping app.
+
+The Python API is a foundation, not yet a production deployment. It requires Firebase Application Default Credentials (or `GOOGLE_APPLICATION_CREDENTIALS`) and environment configuration. Do not put service-account JSON files in the repository.
+
+## Firebase
+
+Project ID: `threadz-garments`
+
+Configure Firebase Authentication, Firestore, Storage and App Check in the Firebase console. The Firebase web configuration is a public client identifier; authorization must be enforced through Firebase Authentication, App Check and restrictive Security Rules. Never expose Admin SDK credentials or private payment secrets in frontend code.
 
 ## Local development
-Run `npm install && npm run dev` separately inside `threadz/` and `admin-site/`.
-Run the Python API with `uvicorn main:app --reload --port 8000` from `services/python-api/`.
-Run the Java API with `mvn spring-boot:run` from `services/java-api/`.
 
-## Security and payments
-Keep Firestore rules restrictive and grant the admin role only to trusted accounts. A payment option in the UI is not proof of payment; live UPI/card payments require a verified payment-gateway integration and server-side signature verification.
+### Customer storefront
+```bash
+cd threadz
+npm install
+npm run dev
+npm run build
+```
+
+### Admin portal
+```bash
+cd admin-site
+npm install
+npm run dev
+npm run build
+```
+
+### Python API
+```bash
+cd services/python-api
+python -m venv .venv
+# Activate the virtual environment, then:
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn main:app --reload --port 8000
+```
+
+Set `GOOGLE_APPLICATION_CREDENTIALS` to a secure local service-account file, or use the hosting provider's workload identity. The API's interactive documentation is available at `/docs` when running locally.
+
+### Flutter
+See [mobile/threadz_app/README.md](./mobile/threadz_app/README.md). Configure the app with FlutterFire for project `threadz-garments` before running on a device.
+
+## Deployment
+
+- Deploy `threadz/` and `admin-site/` as separate Vercel projects with their own root directories and environment settings.
+- Deploy `services/python-api/` to a Python-compatible host and configure the exact production CORS origins.
+- Build Android APK/AAB only after FlutterFire configuration and device testing.
+- Verify Firebase authorized domains, App Check registration/enforcement and all production environment variables before release.
+
+A payment option in the interface is not proof of payment. Live online payments require a configured gateway and server-side signature/webhook verification.
