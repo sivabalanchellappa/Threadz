@@ -1,13 +1,13 @@
 import './style.css';
 
 const config = {
-  apiKey: 'AIzaSyBpQDmmLMwa8WxuAUCZOVyIv4bDOGxchhc',
-  authDomain: 'threadz-clothes.firebaseapp.com',
-  projectId: 'threadz-clothes',
-  storageBucket: 'threadz-clothes.firebasestorage.app',
-  messagingSenderId: '1022110511583',
-  appId: '1:1022110511583:web:fb26b7b93f090275ba946a',
-  measurementId: 'G-PNMWY43K98'
+  apiKey: 'AIzaSyDhPMPumPH7ZraxNfvGLZPg-aAeDYrn0Qo',
+  authDomain: 'threadz-garments.firebaseapp.com',
+  projectId: 'threadz-garments',
+  storageBucket: 'threadz-garments.firebasestorage.app',
+  messagingSenderId: '756411704363',
+  appId: '1:756411704363:web:9f16a28cdebc00ac42b66e',
+  measurementId: 'G-73RL19BK04'
 };
 const root = document.querySelector('#app');
 const version = '13.4.0';
