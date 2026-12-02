@@ -1,0 +1,28 @@
+name: THREADZ web CI
+on:
+  push:
+    branches: [rebuild/production-platform]
+    paths:
+      - 'threadz/**'
+      - 'admin-site/**'
+      - '.github/workflows/threadz-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'threadz/**'
+      - 'admin-site/**'
+      - '.github/workflows/threadz-ci.yml'
+jobs:
+  build-web-apps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build customer storefront
+        working-directory: threadz
+        run: npm install && npm run build && npm run typecheck
+      - name: Build admin portal
+        working-directory: admin-site
+        run: npm install && npm run build && npm run typecheck
