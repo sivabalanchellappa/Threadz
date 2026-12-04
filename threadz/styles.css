@@ -45,3 +45,13 @@
 .header-search{border-radius:999px;background:rgba(244,226,201,.48);border-color:rgba(201,39,50,.08)}
 @media(min-width:1100px){.hero{min-height:660px}.hero-art{height:550px}.hero h1{font-size:clamp(64px,6.2vw,92px)}}
 @media(max-width:760px){.site-header{position:sticky}.brand-name{font-size:19px!important}.brand img{width:29px;height:39px}.announcement{justify-content:center}.announcement span:nth-child(2),.announcement a{display:none}}
+
+
+/* Threadz & Looms — premium glass + dimensional finish */
+.site-header{background:rgba(255,250,241,.78);backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);border-bottom:1px solid rgba(255,255,255,.72);box-shadow:0 12px 40px rgba(69,39,27,.09)}
+.header-main{position:relative}.brand img{width:58px;height:58px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 8px 12px rgba(145,39,51,.14))}.brand>span{display:flex;flex-direction:column;gap:3px;font-size:23px;letter-spacing:-.7px}.brand-amp{font:700 9px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--rose)}
+.hero-art{transform:perspective(1200px) rotateY(-3deg) rotateX(1deg);transform-style:preserve-3d;box-shadow:0 38px 90px rgba(55,31,23,.2),inset 0 1px rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.6)}.hero-art:after{content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.4);pointer-events:none;transform:translateZ(22px)}
+.hero-stamp,.hero-caption{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(255,250,241,.68);border:1px solid rgba(255,255,255,.72);box-shadow:0 16px 38px rgba(45,28,22,.12)}
+.product-card{transform:translateZ(0);transition:transform .45s cubic-bezier(.2,.75,.2,1),box-shadow .45s}.product-card:hover{transform:translateY(-9px) perspective(900px) rotateX(1deg);box-shadow:0 26px 55px rgba(53,35,27,.13)}.product-media{border-radius:12px;overflow:hidden;box-shadow:0 14px 35px rgba(52,35,26,.08)}.product-media img{transition:transform .7s cubic-bezier(.2,.75,.2,1)}.product-card:hover .product-media img{transform:scale(1.055)}
+.category-tile,.editorial-visual{border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(53,35,27,.13);transform:translateZ(0)}.button{border-radius:999px;box-shadow:0 10px 22px rgba(40,31,28,.12)}
+@media(max-width:600px){.brand img{width:48px;height:48px}.brand>span{font-size:19px}.hero-art{transform:none}}
