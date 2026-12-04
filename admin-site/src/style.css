@@ -41,3 +41,17 @@
   .panel{padding:12px!important}
   .top-actions{font-size:9px}
 }
+
+/* Threadz & Looms — luxury admin workspace */
+:root{font-family:'DM Sans',sans-serif;color:#211d1b;background:#fff8ee}
+body{background:radial-gradient(ellipse at 90% 0%,rgba(232,197,158,.22),transparent 35%),#f8f4ed}
+.sidebar{background:linear-gradient(180deg,#211d1b 0%,#30221f 100%);box-shadow:12px 0 40px rgba(33,29,27,.08)}
+.brand-logo{width:44px;height:54px;object-fit:contain;display:block;flex-shrink:0}
+.brand-lockup{gap:12px}.brand-lockup>span:last-child{font-family:'Playfair Display',serif;letter-spacing:.08em}
+.brand-lockup small{font-family:'DM Sans',sans-serif;letter-spacing:.2em}
+.main-area{background:transparent}.topbar{background:rgba(255,250,242,.72);backdrop-filter:blur(16px);border:1px solid rgba(226,207,184,.55);border-radius:18px;padding:20px 24px;box-shadow:0 12px 36px rgba(56,37,28,.045)}
+.panel,.stats-grid article,.auth-card{border:1px solid #eddfcf!important;border-radius:16px!important;box-shadow:0 14px 42px rgba(57,39,28,.055)!important}
+button,.store-link{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+button:hover{transform:translateY(-1px)}
+.brand-mark{display:none}
+@media(max-width:620px){.brand-logo{width:32px;height:38px}.brand-lockup{gap:7px}.topbar{border-radius:14px;padding:16px}}
