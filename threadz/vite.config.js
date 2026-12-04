@@ -1,7 +1,3 @@
 import { defineConfig } from 'vite';
-
-export default defineConfig({
-  publicDir: 'assets',
-  server: { host: '0.0.0.0' },
-  preview: { host: '0.0.0.0' },
-});
+import react from '@vitejs/plugin-react';
+export default defineConfig({ plugins:[react()], publicDir:'assets', server:{host:'0.0.0.0'}, preview:{host:'0.0.0.0'} });
