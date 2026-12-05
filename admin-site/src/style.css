@@ -108,3 +108,10 @@ body{background:radial-gradient(ellipse at 88% 0%,rgba(225,190,157,.34),transpar
  .unified-email-form input,.phone-box input{height:49px}
  .auth-card-unified .primary,.auth-card-unified .secondary{min-height:48px}
 }
+
+/* Match the storefront wordmark proportions in the admin navigation */
+.brand-lockup .brand-logo{width:35px;height:48px;object-fit:contain;border-radius:0;background:transparent;padding:0;box-shadow:none;flex:0 0 auto}
+.brand-lockup>span:last-child{font-family:'Playfair Display',serif;font-size:29px!important;font-weight:500;letter-spacing:-1.5px!important;line-height:.95}
+.brand-lockup small{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:.25em;color:#d52c3a;margin-top:6px}
+@media(max-width:900px){.brand-lockup .brand-logo{width:30px;height:42px}.brand-lockup>span:last-child{display:block;font-size:24px!important}.brand-lockup small{font-size:9px}}
+@media(max-width:620px){.brand-lockup .brand-logo{width:25px;height:36px}.brand-lockup>span:last-child{font-size:21px!important}.brand-lockup small{font-size:8px}}
