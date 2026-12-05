@@ -211,14 +211,14 @@ function header() {
 function footer() {
   return `<footer class="site-footer">
     <div class="wrap footer-top"><div class="footer-brand"><a class="brand brand-light" href="#home"><img src="./threadz-mark.png" alt=""/><span>Threadz <small class="brand-amp">&amp; Looms</small></span></a><p>Good clothes. Good days.<br/>A little more you, in every thread.</p><div class="social-row" aria-label="Social media">
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.7" cy="6.6" r="1.15" fill="currentColor"/></svg>
+        <a class="social-link social-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.7" cy="6.4" r="1.25" fill="currentColor"/></svg>
         </a>
-        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.55 21v-8.2h2.76l.42-3.2h-3.18V7.56c0-.93.26-1.56 1.6-1.56h1.7V3.14C16.02 3.05 15.18 3 14.2 3c-2.9 0-4.88 1.77-4.88 5.02V9.6H6.7v3.2h2.62V21z"/></svg>
+        <a class="social-link social-facebook" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+          <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.1h2.8l.42-3.15H13.5V7.72c0-.92.26-1.55 1.6-1.55h1.7V3.35A22 22 0 0 0 14.3 3c-2.9 0-4.9 1.77-4.9 5v1.75H6.7v3.15h2.7V21z"/></svg>
         </a>
-        <a href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="Twitter" title="Twitter">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 5.92a8.2 8.2 0 0 1-2.36.65 4.12 4.12 0 0 0 1.8-2.27 8.23 8.23 0 0 1-2.61 1 4.1 4.1 0 0 0-7 3.74 11.64 11.64 0 0 1-8.45-4.28 4.1 4.1 0 0 0 1.27 5.48 4.08 4.08 0 0 1-1.86-.51v.05a4.1 4.1 0 0 0 3.29 4.02 4.1 4.1 0 0 1-1.85.07 4.11 4.11 0 0 0 3.83 2.85A8.24 8.24 0 0 1 2 18.42a11.62 11.62 0 0 0 6.29 1.84c7.55 0 11.68-6.25 11.68-11.68l-.01-.53A8.34 8.34 0 0 0 22 5.92"/></svg>
+        <a class="social-link social-twitter" href="https://twitter.com/" target="_blank" rel="noopener noreferrer" aria-label="Twitter" title="Twitter">
+          <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path fill="currentColor" d="M22 5.9a8.2 8.2 0 0 1-2.36.65 4.12 4.12 0 0 0 1.8-2.27 8.23 8.23 0 0 1-2.61 1 4.1 4.1 0 0 0-7 3.74 11.64 11.64 0 0 1-8.45-4.28 4.1 4.1 0 0 0 1.27 5.48 4.08 4.08 0 0 1-1.86-.51v.05a4.1 4.1 0 0 0 3.29 4.02 4.1 4.1 0 0 1-1.85.07 4.11 4.11 0 0 0 3.83 2.85A8.24 8.24 0 0 1 2 18.42a11.62 11.62 0 0 0 6.29 1.84c7.55 0 11.68-6.25 11.68-11.68l-.01-.53A8.34 8.34 0 0 0 22 5.92"/></svg>
         </a>
       </div></div>
       <div class="footer-col"><h4>Explore</h4><a href="#shop?category=New%20In">New in</a><a href="#shop?category=Dresses">Dresses</a><a href="#shop?category=Tops">Tops</a><a href="#shop?category=Bottoms">Bottoms</a></div>
