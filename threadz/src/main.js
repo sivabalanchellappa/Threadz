@@ -222,7 +222,7 @@ function footer() {
       </div></div>
       <div class="footer-col"><h4>Explore</h4><a href="#shop?category=New%20In">New in</a><a href="#shop?category=Dresses">Dresses</a><a href="#shop?category=Tops">Tops</a><a href="#shop?category=Bottoms">Bottoms</a></div>
       <div class="footer-col"><h4>Help desk</h4><a href="#account">My account</a><a href="#account">Track an order</a><a href="mailto:hello@threadz.store">Contact us</a><a href="#home">Shipping & returns</a></div>
-      <div class="footer-note"><span class="eyebrow">A note from us</span><h3>Wear what<br/><em>feels like you.</em></h3><p>New favourites, thoughtful details and little reasons to get dressed.</p><a href="#shop" class="text-link">Shop the edit ${icon('arrow', 15)}</a></div>
+      <div class="footer-note"><span class="eyebrow">A note from us</span><h3>Wear what<br/><em>feels like you.</em></h3><p>New favourites, thoughtful details and little reasons to get dressed.</p><a href="#shop" class="text-link">Shop the Threadz &amp; Looms ${icon('arrow', 15)}</a></div>
     </div><div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} Threadz &amp; Looms. Made for your everyday.</span><span>Privacy · Terms · Made with care</span></div>
   </footer>`;
 }
