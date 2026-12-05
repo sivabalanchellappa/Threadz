@@ -485,10 +485,10 @@ function readableAuthError(error) {
   if (code.includes('invalid-email')) return 'Please enter a valid email address.';
   if (code.includes('popup-closed')) return 'Google sign-in was closed before it finished.';
   if (code.includes('popup-blocked')) return 'Your browser blocked the Google sign-in window. Allow pop-ups and try again.';
-  if (code.includes('unauthorized-domain')) return 'This website domain is not authorized in Firebase Authentication. Add threadz-kappa.vercel.app under Authentication → Settings → Authorized domains.';
+  if (code.includes('unauthorized-domain')) return 'This website domain is not authorized in Firebase Authentication. Add both threadz-kappa.vercel.app and threadz-admin.vercel.app under Authentication → Settings → Authorized domains.';
   if (code.includes('operation-not-allowed')) return 'Google sign-in is not enabled. Turn on the Google provider in Firebase Authentication → Sign-in method.';
   if (code.includes('invalid-oauth-client-id')) return 'Google OAuth is not configured correctly. Check the Web client ID and secret in Firebase Authentication → Google provider.';
-  if (code.includes('internal-error')) return 'Firebase could not complete Google sign-in. Check that the Google provider is enabled and its Web OAuth client ID/secret match Google Cloud. See the browser console for the underlying diagnostic.';
+  if (code.includes('internal-error')) return 'Google sign-in failed inside Firebase. Check: Google provider enabled; Firebase Web OAuth client ID and secret match the Google Cloud Web client; both Threadz domains are Firebase Authorized Domains; and the reCAPTCHA Enterprise App Check key allows both domains. If App Check is enforced for Authentication, confirm this web app is registered and receiving valid App Check tokens.';
   if (code.includes('network-request-failed')) return 'The sign-in request could not reach Google/Firebase. Check your connection and try again.';
   if (code.includes('web-storage-unsupported')) return 'This browser is blocking the storage needed for sign-in. Open Threadz in Chrome and enable site storage.';
   if (code.includes('invalid-phone-number')) return 'That mobile number is not valid. Include the country code, such as +91.';
