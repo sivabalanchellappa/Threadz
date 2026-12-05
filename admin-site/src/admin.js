@@ -162,8 +162,8 @@ function login(message='') {
     document.querySelector('#phone-number').focus();
   };
   document.querySelector('#send-code').onclick=async()=>{
-    const phone=document.querySelector('#phone-number').value.trim().replace(/[\\s()-]/g,'');
-    if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){login('Enter a valid phone number with country code, for example +91 98765 43210.');return;}
+    const phone=document.querySelector('#phone-number').value.trim().replace(/[\s()-]/g,'');
+    if(!/^\+[1-9]\d{7,14}$/.test(phone)){login('Enter a valid phone number with country code, for example +91 98765 43210.');return;}
     try{
       if(verifier){verifier.clear();verifier=null;}
       verifier=new sdk.U.RecaptchaVerifier(sdk.auth,'recaptcha-container',{size:'normal'});
