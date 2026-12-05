@@ -74,7 +74,7 @@ function readable(e) {
 }
 function login(message='') {
   root.innerHTML=`<main class="auth-page"><section class="auth-card auth-card-unified">
-    <a class="admin-auth-brand" href="https://threadz-5pnsi1.v2.appdeploy.ai/" aria-label="Threadz & Looms">
+    <a class="admin-auth-brand" href="https://threadz-sivabalanchellappa.vercel.app/" aria-label="Threadz & Looms">
       <img src="https://raw.githubusercontent.com/sivabalanchellappa/Threadz/main/threadz/assets/threadz-mark.png" alt="Threadz ribbon logo">
       <span>Threadz<small>&amp; LOOMS</small></span>
     </a>
