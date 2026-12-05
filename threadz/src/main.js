@@ -194,7 +194,6 @@ async function loadProducts() {
 
 function header() {
   return `
-    <div class="announcement"><span>THE THREADZ & LOOMS EDIT</span><span>Thoughtful fits. Better every day.</span><a href="#shop">Explore the collection ${icon('arrow', 13)}</a></div>
     <header class="site-header">
       <div class="header-main wrap">
         <a class="brand" href="#home" aria-label="Threadz & Looms home"><img src="./threadz-mark.png" alt=""/><span>Threadz <small class="brand-amp">&amp; Looms</small></span></a>
