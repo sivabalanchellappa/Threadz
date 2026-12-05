@@ -55,3 +55,11 @@
 .product-card{transform:translateZ(0);transition:transform .45s cubic-bezier(.2,.75,.2,1),box-shadow .45s}.product-card:hover{transform:translateY(-9px) perspective(900px) rotateX(1deg);box-shadow:0 26px 55px rgba(53,35,27,.13)}.product-media{border-radius:12px;overflow:hidden;box-shadow:0 14px 35px rgba(52,35,26,.08)}.product-media img{transition:transform .7s cubic-bezier(.2,.75,.2,1)}.product-card:hover .product-media img{transform:scale(1.055)}
 .category-tile,.editorial-visual{border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(53,35,27,.13);transform:translateZ(0)}.button{border-radius:999px;box-shadow:0 10px 22px rgba(40,31,28,.12)}
 @media(max-width:600px){.brand img{width:48px;height:48px}.brand>span{font-size:19px}.hero-art{transform:none}}
+
+
+/* Footer brand icons: force real SVG marks, never text initials */
+.site-footer .social-row{display:flex;align-items:center;gap:12px}
+.site-footer .social-row>a.social-link{width:48px;height:48px;min-width:48px;border:1px solid rgba(222,207,197,.52);border-radius:50%;display:grid;place-items:center;color:#decfc5;font-size:0;line-height:0;overflow:hidden}
+.site-footer .social-row>a.social-link svg{display:block!important;width:21px!important;height:21px!important;min-width:21px;min-height:21px;opacity:1;visibility:visible;fill:currentColor;overflow:visible}
+.site-footer .social-row>a.social-instagram svg rect,.site-footer .social-row>a.social-instagram svg circle:first-of-type{fill:none}
+.site-footer .social-row>a.social-link:hover{background:#decfc5;color:#302b29;border-color:#decfc5;transform:translateY(-3px);box-shadow:0 9px 22px rgba(0,0,0,.18)}
