@@ -63,3 +63,75 @@
 .site-footer .social-row>a.social-link svg{display:block!important;width:21px!important;height:21px!important;min-width:21px;min-height:21px;opacity:1;visibility:visible;fill:currentColor;overflow:visible}
 .site-footer .social-row>a.social-instagram svg rect,.site-footer .social-row>a.social-instagram svg circle:first-of-type{fill:none}
 .site-footer .social-row>a.social-link:hover{background:#decfc5;color:#302b29;border-color:#decfc5;transform:translateY(-3px);box-shadow:0 9px 22px rgba(0,0,0,.18)}
+
+
+/* THREADZ & LOOMS — unified, mobile-first customer authentication */
+.threadz-auth-page{
+  min-height:100svh; width:100%; box-sizing:border-box; position:relative;
+  display:grid; place-items:center; padding:34px 22px;
+  color:#f7f4f1; background:#050505;
+}
+.threadz-auth-panel{
+  width:min(100%,560px); display:flex; flex-direction:column; gap:0;
+  margin:auto; padding:28px 0 18px;
+}
+.auth-back-round{
+  position:absolute; top:28px; left:28px; width:54px; height:54px;
+  display:grid; place-items:center; border-radius:50%;
+  color:#fff; background:#292929; border:1px solid #4a4a4a;
+  text-decoration:none; transform:rotate(180deg);
+}
+.threadz-auth-brand{display:flex; align-items:center; gap:13px; color:#fff; text-decoration:none; margin:0 auto 32px}
+.threadz-auth-brand img{width:48px;height:68px;object-fit:contain}
+.threadz-auth-brand>span{font:500 42px/.9 'Playfair Display',serif;letter-spacing:-1.7px}
+.threadz-auth-brand small{display:block;margin-top:8px;color:#e12d3b;font:700 11px/1 'DM Sans',sans-serif;letter-spacing:.28em}
+.auth-kicker{font-size:10px;letter-spacing:.2em;color:#b9aaa1;text-align:center;font-weight:700}
+.threadz-auth-panel h1{font:600 clamp(30px,5vw,39px)/1.15 'DM Sans',sans-serif;text-align:center;letter-spacing:-1.1px;margin:15px 0 12px;color:#fff}
+.auth-intro{font-size:15px;line-height:1.6;text-align:center;color:#c8c4c1;margin:0 auto 34px;max-width:480px}
+.threadz-email-form,.threadz-auth-panel #phone-auth-form,.threadz-auth-panel #phone-otp-form{display:grid;gap:18px}
+.threadz-auth-panel label{display:block;color:#f0eeec;font-size:13px;font-weight:600}
+.threadz-auth-panel label input{display:block;width:100%;height:66px;box-sizing:border-box;margin-top:9px;padding:0 17px;
+  border:1.5px solid #e8e8e8;border-radius:8px;background:#050505;color:#fff;font:500 17px 'DM Sans',sans-serif;outline:none}
+.threadz-auth-panel label input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.threadz-auth-panel label input::placeholder{color:#777}
+.threadz-auth-panel .country-readonly{border-color:#555!important;color:#eee!important}
+.auth-password-step{display:grid;gap:14px}
+.auth-continue{width:100%;min-height:62px;border:0;border-radius:999px;background:#fff;color:#101010;
+  font:700 16px 'DM Sans',sans-serif;cursor:pointer;transition:transform .18s ease,opacity .18s ease}
+.auth-continue:disabled{opacity:.55;cursor:wait}
+.threadz-auth-divider{display:flex;align-items:center;gap:18px;margin:30px 0 24px;color:#bdbdbd;font-size:13px;font-weight:700}
+.threadz-auth-divider:before,.threadz-auth-divider:after{content:'';height:1px;background:#393939;flex:1}
+.threadz-auth-provider{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:62px;
+  margin:0 0 15px;border:1px solid #414141;border-radius:999px;background:#050505;color:#fff;
+  font:600 16px 'DM Sans',sans-serif;cursor:pointer}
+.threadz-auth-provider:hover{background:#151515;border-color:#686868}
+.google-mark{font:bold 27px Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.provider-symbol{font-size:23px;line-height:1}
+.threadz-auth-switch{text-align:center;color:#bdb7b2;font-size:13px;margin:18px 0 0}
+.threadz-auth-switch a,.threadz-auth-legal a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.threadz-auth-legal{text-align:center;color:#9b9692;font-size:11px;line-height:1.7;margin:30px 0 0}
+.threadz-auth-error{padding:12px 14px;margin:-16px 0 22px;border:1px solid #7f3438;border-radius:9px;background:#2a1113;color:#ffd6d8;font-size:12px;line-height:1.5}
+.threadz-phone-hint{color:#c9c4c0;font-size:13px;line-height:1.5}
+.threadz-auth-panel .field-help{display:block;margin-top:8px;color:#a8a19c;font-size:11px;font-weight:400}
+.auth-text-button{justify-self:center;border:0;background:none;color:#eee;text-decoration:underline;text-underline-offset:3px;padding:9px;cursor:pointer}
+.forgot-link{justify-self:end;font-size:12px}
+#phone-recaptcha{display:flex;justify-content:center;overflow:hidden}
+@media(max-width:600px){
+ .threadz-auth-page{min-height:100svh;padding:92px 22px 34px;align-items:start}
+ .threadz-auth-panel{width:100%;padding:0;max-width:460px}
+ .auth-back-round{top:22px;left:20px;width:48px;height:48px}
+ .threadz-auth-brand{margin-bottom:30px}
+ .threadz-auth-brand img{width:43px;height:60px}
+ .threadz-auth-brand>span{font-size:37px}
+ .threadz-auth-panel h1{font-size:30px;margin-top:14px}
+ .auth-intro{font-size:14px;margin-bottom:31px}
+ .threadz-auth-panel label input{height:60px}
+ .auth-continue,.threadz-auth-provider{min-height:58px}
+ .threadz-auth-divider{margin:27px 0 22px}
+ .threadz-auth-legal{margin-top:28px}
+}
+@media(max-width:360px){
+ .threadz-auth-page{padding-left:16px;padding-right:16px}
+ .threadz-auth-panel h1{font-size:27px}
+ .threadz-auth-provider{font-size:14px}
+}
