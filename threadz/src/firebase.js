@@ -47,7 +47,8 @@ export async function connectFirebase() {
     persistence: [authSdk.browserLocalPersistence, authSdk.inMemoryPersistence],
     popupRedirectResolver: authSdk.browserPopupRedirectResolver,
   });
-  const db = dbSdk.getFirestore(app);
+  // Use long-polling transport for better compatibility with restrictive mobile networks/proxies.
+  const db = dbSdk.initializeFirestore(app, { experimentalForceLongPolling: true });
   const storage = storageSdk.getStorage(app);
 
   // Analytics is optional and is not supported in every browser/environment.
