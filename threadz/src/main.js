@@ -115,8 +115,14 @@ async function start() {
     authSdk.onAuthStateChanged(auth, async (user) => {
       state.currentUser = user;
       state.profile = null;
-      if (user) await loadProfile(user);
-      else state.orders = [];
+      if (user) {
+        try { await loadProfile(user); }
+        catch (profileError) {
+          console.error('Threadz profile could not be loaded:', { code: profileError?.code, message: profileError?.message });
+          state.profile = null;
+          setNotice('Your account is signed in, but Firestore is not reachable. Check your connection and retry.', 'error');
+        }
+      } else { state.orders = []; }
       await loadProducts();
       await loadOrders();
       state.isLoading = false;
