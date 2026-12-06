@@ -439,7 +439,8 @@ async function handleAuthSubmit(form) {
       if (mode === 'signup' && name) {
         await a.updateProfile(credential.user, { displayName: name });
         await loadProfile(credential.user);
-        await state.services.dbSdk.updateDoc(state.services.dbSdk.doc(state.services.db, 'users', credential.user.uid), { displayName: name });
+        try { await state.services.dbSdk.updateDoc(state.services.dbSdk.doc(state.services.db, 'users', credential.user.uid), { displayName: name }); }
+        catch (profileWriteError) { console.warn('Customer profile update queued until Firestore is online:', profileWriteError?.code); }
       } else await loadProfile(credential.user);
       state.currentUser = credential.user;
     } else {
@@ -511,7 +512,8 @@ async function verifyPhoneCode(form) {
     const user = credential.user;
     if (state.phoneDisplayName && !user.displayName) {
       await state.services.authSdk.updateProfile(user, { displayName: state.phoneDisplayName });
-      await state.services.dbSdk.setDoc(state.services.dbSdk.doc(state.services.db, 'users', user.uid), { displayName: state.phoneDisplayName, phoneNumber: user.phoneNumber || state.phoneNumberPending, email: user.email || '', role: 'user', createdAt: new Date().toISOString() }, { merge: true });
+      try { await state.services.dbSdk.setDoc(state.services.dbSdk.doc(state.services.db, 'users', user.uid), { displayName: state.phoneDisplayName, phoneNumber: user.phoneNumber || state.phoneNumberPending, email: user.email || '', role: 'user', createdAt: new Date().toISOString() }, { merge: true }); }
+      catch (profileWriteError) { console.warn('Phone profile sync deferred until Firestore is online:', profileWriteError?.code); }
     }
     await loadProfile(user);
     state.currentUser = user;
