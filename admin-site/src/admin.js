@@ -34,7 +34,9 @@ async function init() {
     persistence:[U.browserLocalPersistence,U.inMemoryPersistence],
     popupRedirectResolver:U.browserPopupRedirectResolver
   });
-  sdk={auth,db:D.getFirestore(app),storage:S.getStorage(app),U,D,S,appCheckInstance};
+  // Use long-polling transport for better compatibility with restrictive mobile networks/proxies.
+  const db=D.initializeFirestore(app,{experimentalForceLongPolling:true});
+  sdk={auth,db,storage:S.getStorage(app),U,D,S,appCheckInstance};
   U.onAuthStateChanged(sdk.auth, async current => {
     user=current;
     if (!current) return login();
@@ -68,7 +70,8 @@ function readable(e) {
     'auth/unauthorized-domain':'Add threadz-admin.vercel.app under Firebase Authentication → Settings → Authorized domains.',
     'auth/operation-not-allowed':'Enable Google in Firebase Authentication → Sign-in method.',
     'auth/invalid-oauth-client-id':'Check the Google Web OAuth client ID and secret in Firebase Authentication.',
-    'auth/internal-error':'Firebase could not complete Google sign-in. Verify the Google provider and matching Web OAuth client ID/secret in Firebase and Google Cloud.'
+    'auth/internal-error':'Firebase could not complete Google sign-in. Verify the Google provider and matching Web OAuth client ID/secret in Firebase and Google Cloud.',
+    'unavailable':'Firestore cannot reach the server. Check your internet connection, then retry; your account and store data have not been deleted.'
   };
   return map[e?.code] || e?.message || 'Something went wrong. Please try again.';
 }
