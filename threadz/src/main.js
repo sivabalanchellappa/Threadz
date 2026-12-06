@@ -24,6 +24,8 @@ const state = {
   authError: '',
   authBusy: false,
   authMethod: 'email',
+  authEmailExpanded: false,
+  authEmailValue: '',
   phoneOtpSent: false,
   phoneConfirmation: null,
   phoneNumberPending: '',
@@ -138,15 +140,33 @@ async function start() {
 }
 
 async function loadProfile(user) {
-  const { db, dbSdk } = state.services;
-  const profileRef = dbSdk.doc(db, 'users', user.uid);
-  const snap = await dbSdk.getDoc(profileRef);
-  if (!snap.exists()) {
-    const profile = { displayName: user.displayName || user.email?.split('@')[0] || user.phoneNumber || 'Threadz shopper', email: user.email || '', phoneNumber: user.phoneNumber || '', role: 'user', createdAt: new Date().toISOString() };
-    await dbSdk.setDoc(profileRef, profile);
-    state.profile = profile;
-  } else {
-    state.profile = snap.data();
+  const cacheKey = 'threadz-profile-' + user.uid;
+  const fallback = {
+    displayName: user.displayName || user.email?.split('@')[0] || user.phoneNumber || 'Threadz shopper',
+    email: user.email || '',
+    phoneNumber: user.phoneNumber || '',
+    role: 'user',
+  };
+  try {
+    const { db, dbSdk } = state.services;
+    const profileRef = dbSdk.doc(db, 'users', user.uid);
+    const snap = await dbSdk.getDoc(profileRef);
+    if (!snap.exists()) {
+      const profile = { ...fallback, createdAt: new Date().toISOString() };
+      await dbSdk.setDoc(profileRef, profile);
+      state.profile = profile;
+    } else {
+      state.profile = { ...fallback, ...snap.data() };
+    }
+    storageSetItem(cacheKey, JSON.stringify(state.profile));
+    return state.profile;
+  } catch (error) {
+    // Do not block sign-in when Firestore is temporarily offline.
+    const cached = readJSON(cacheKey, null);
+    state.profile = cached ? { ...fallback, ...cached } : fallback;
+    console.warn('Threadz profile sync deferred; using local fallback:', { code: error?.code, message: error?.message });
+    setNotice('You are signed in. Your account details will sync when your connection is restored.', 'error');
+    return state.profile;
   }
 }
 
@@ -284,12 +304,42 @@ function productPage() {
 function authPage(mode) {
   const signup = mode === 'signup';
   const phoneMode = state.authMethod === 'phone';
-  const phoneForm = state.phoneOtpSent
-    ? `<form id="phone-otp-form"><p class="phone-hint">Enter the 6-digit code sent to <b>${esc(state.phoneNumberPending)}</b>.</p><label>SMS verification code<input name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" pattern="[0-9]{6}" maxlength="6" required/></label><button class="button button-dark auth-submit" type="submit" ${state.authBusy ? 'disabled' : ''}>${state.authBusy ? 'Verifying…' : 'Verify & continue'} ${icon('arrow', 16)}</button><button class="phone-back" type="button" data-action="phone-edit">Use a different number</button></form>`
-    : `<form id="phone-auth-form" data-mode="${signup ? 'signup' : 'login'}">${signup ? `<label>Your name<input name="name" type="text" placeholder="Your full name" autocomplete="name" required/></label>` : ''}<label>Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" value="+91 " required/><small class="field-help">We’ll send a one-time password by SMS.</small></label><div id="phone-recaptcha"></div><button class="button button-dark auth-submit" type="submit" ${state.authBusy ? 'disabled' : ''}>${state.authBusy ? 'Sending code…' : 'Send SMS code'} ${icon('arrow', 16)}</button></form>`;
-  return `<main class="auth-page"><div class="auth-image"><img src="./hero-editorial.svg" alt="Threadz editorial illustration"/><div class="auth-image-copy"><span>THE THREADZ & LOOMS EDIT</span><h2>Wear what<br/><em>feels like you.</em></h2><p>Your next favourite is just around the corner.</p></div><a href="#home" class="auth-back">← Back to shopping</a></div><div class="auth-form-side"><a class="brand auth-brand" href="#home"><img src="./threadz-mark.png" alt=""/><span>Threadz <small class="brand-amp">&amp; Looms</small></span></a><div class="auth-card"><span class="eyebrow">${signup ? 'MAKE YOURSELF AT HOME' : 'WELCOME BACK'}</span><h1>${signup ? 'Create your account.' : 'Good to see you.'}</h1><p>${signup ? 'A better way to keep your favourites close.' : 'Sign in to pick up where you left off.'}</p>${state.authError ? `<div class="form-alert">${esc(state.authError)}</div>` : ''}<div class="auth-method-switch"><button type="button" data-action="set-auth-method" data-method="email" class="${!phoneMode ? 'active' : ''}">Email</button><button type="button" data-action="set-auth-method" data-method="phone" class="${phoneMode ? 'active' : ''}">Phone + SMS</button></div>${phoneMode ? phoneForm : `<form id="auth-form" data-mode="${signup ? 'signup' : 'login'}">${signup ? `<label>Your name<input name="name" type="text" placeholder="Your full name" autocomplete="name" required/></label>` : ''}<label>Email address<input name="email" type="email" placeholder="you@example.com" autocomplete="email" required/></label><label>Password<input name="password" type="password" placeholder="At least 6 characters" minlength="6" autocomplete="${signup ? 'new-password' : 'current-password'}" required/></label>${signup ? '' : '<div class="auth-extra"><label class="remember-label"><input type="checkbox" name="remember" checked/> Remember me</label><a href="#login" data-action="forgot-password">Forgot password?</a></div>'}<button class="button button-dark auth-submit" type="submit" ${state.authBusy ? 'disabled' : ''}>${state.authBusy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'} ${icon('arrow', 16)}</button></form>`}<div class="auth-divider"><span>or continue with</span></div><button class="google-button" data-action="google-signin"><b>G</b> Continue with Google</button><div class="auth-switch">${signup ? 'Already have an account?' : 'New to Threadz & Looms?'} <a href="${signup ? '#login' : '#signup'}">${signup ? 'Sign in' : 'Create an account'}</a></div></div><p class="auth-terms">By continuing, you agree to our <a href="#home">Terms of Service</a> and <a href="#home">Privacy Policy</a>.</p></div></main>`;
+  let phoneContent = '';
+  if (phoneMode) {
+    if (state.phoneOtpSent) {
+      phoneContent = '<form id="phone-otp-form"><p class="threadz-phone-hint">Enter the 6-digit code sent to <b>' + esc(state.phoneNumberPending) + '</b>.</p><label>SMS verification code<input name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" pattern="[0-9]{6}" maxlength="6" required/></label><button class="auth-continue" type="submit">Verify &amp; continue</button><button class="auth-text-button" type="button" data-action="phone-edit">Use a different number</button></form>';
+    } else {
+      phoneContent = '<form id="phone-auth-form" data-mode="' + (signup ? 'signup' : 'login') + '">' +
+        (signup ? '<label>Your name<input name="name" type="text" placeholder="Your full name" autocomplete="name" required/></label>' : '') +
+        '<label>Country / region<input class="country-readonly" value="India (+91)" readonly aria-label="Country or region"/></label>' +
+        '<label>Phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" value="+91 " required/><small class="field-help">We will send a one-time password by SMS.</small></label>' +
+        '<div id="phone-recaptcha"></div><button class="auth-continue" type="submit">Continue</button></form>';
+    }
+  }
+  const emailContent = '<form id="auth-form" data-mode="' + (signup ? 'signup' : 'login') + '" class="threadz-email-form">' +
+    '<label>Email<input name="email" type="email" value="' + esc(state.authEmailValue || '') + '" placeholder="you@example.com" autocomplete="email" required/></label>' +
+    (state.authEmailExpanded
+      ? '<div class="auth-password-step">' + (signup ? '<label>Your name<input name="name" type="text" placeholder="Your full name" autocomplete="name" required/></label>' : '') +
+        '<label>Password<input name="password" type="password" placeholder="At least 6 characters" minlength="6" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" required/></label>' +
+        (!signup ? '<button class="auth-text-button forgot-link" type="button" data-action="forgot-password">Forgot password?</button>' : '') +
+        '<button class="auth-continue" type="submit">' + (signup ? 'Create account' : 'Continue') + '</button></div>'
+      : '<button class="auth-continue" type="button" data-action="auth-email-continue">Continue</button>') +
+    '</form>';
+  return '<main class="threadz-auth-page">' +
+    '<a href="#home" class="auth-back-round" aria-label="Back to shopping">' + icon('arrow',22) + '</a>' +
+    '<section class="threadz-auth-panel" aria-label="Threadz account access">' +
+      '<a class="threadz-auth-brand" href="#home"><img src="./threadz-mark.png" alt="Threadz ribbon mark"/><span>Threadz<small>&amp; LOOMS</small></span></a>' +
+      '<span class="auth-kicker">THREADZ &amp; LOOMS ACCOUNT</span><h1>Log in or sign up</h1>' +
+      '<p class="auth-intro">Welcome to your wardrobe. Sign in or create an account to save favourites and follow your orders.</p>' +
+      (state.authError ? '<div class="threadz-auth-error" role="alert">' + esc(state.authError) + '</div>' : '') +
+      (phoneMode ? phoneContent : emailContent) +
+      '<div class="threadz-auth-divider"><span>OR</span></div>' +
+      '<button class="threadz-auth-provider" type="button" data-action="google-signin"><span class="google-mark">G</span> Continue with Google</button>' +
+      '<button class="threadz-auth-provider" type="button" data-action="set-auth-method" data-method="' + (phoneMode ? 'email' : 'phone') + '"><span class="provider-symbol">' + (phoneMode ? '✉' : '⌕') + '</span> Continue with ' + (phoneMode ? 'email' : 'phone') + '</button>' +
+      '<p class="threadz-auth-switch">' + (signup ? 'Already have an account? ' : 'New to Threadz &amp; Looms? ') + '<a href="' + (signup ? '#login' : '#signup') + '">' + (signup ? 'Log in' : 'Sign up') + '</a></p>' +
+      '<p class="threadz-auth-legal">By continuing, you agree to our <a href="#home">Terms of Use</a> and <a href="#home">Privacy Policy</a>.</p>' +
+    '</section></main>';
 }
-
 function cartDrawer() {
   const empty = state.cart.length === 0;
   return `<div class="drawer-backdrop" data-action="close-cart"></div><aside class="cart-drawer" aria-label="Shopping bag"><div class="drawer-head"><div><span class="eyebrow">YOUR GOOD FINDS</span><h2>Your bag <small>(${totalCount()})</small></h2></div><button class="close-button" data-action="close-cart" aria-label="Close bag">${icon('close', 20)}</button></div>${empty ? `<div class="cart-empty"><div class="empty-bag">${icon('bag', 35)}</div><h3>Your bag is waiting.</h3><p>Give it something good to carry.</p><a class="button button-dark" href="#shop" data-action="close-cart">Explore the collection ${icon('arrow', 16)}</a></div>` : `<div class="cart-items">${state.cart.map((item) => { const p = getProduct(item.id) || item; return `<div class="cart-item"><img src="${esc(p.image || './product-dress.svg')}" alt="${esc(p.name)}"/><div class="cart-item-info"><b>${esc(p.name)}</b><small>${esc(item.size || 'One size')} · ${esc(item.color || (p.colors || [''])[0])}</small><strong>${money(p.price)}</strong><div class="qty-control"><button data-action="qty-down" data-id="${esc(p.id)}" aria-label="Decrease quantity">−</button><span>${item.qty}</span><button data-action="qty-up" data-id="${esc(p.id)}" aria-label="Increase quantity">+</button></div></div><button class="remove-item" data-action="remove-item" data-id="${esc(p.id)}" aria-label="Remove item">${icon('trash', 16)}</button></div>`; }).join('')}</div><div class="drawer-summary"><div class="shipping-progress"><span>${subtotal() >= 999 ? 'You unlocked free shipping!' : `You're ${money(999 - subtotal())} away from free shipping`}</span><div><i style="width:${Math.min(100, subtotal() / 999 * 100)}%"></i></div></div><div class="summary-line"><span>Subtotal</span><b>${money(subtotal())}</b></div><div class="summary-line"><span>Shipping</span><b>${shippingCost() ? money(shippingCost()) : 'Free'}</b></div><div class="summary-line total-line"><span>Total</span><b>${money(cartTotal())}</b></div><button class="button button-dark checkout-button" data-action="checkout">Continue to checkout ${icon('arrow', 17)}</button><p class="secure-note">${icon('shield', 14)} Secure checkout · Easy 7-day returns</p></div>`}</aside>`;
@@ -378,6 +428,7 @@ async function handleAuthSubmit(form) {
   const password = String(data.get('password') || '');
   const name = String(data.get('name') || '').trim();
   const mode = form.dataset.mode;
+  state.authEmailValue = email;
   state.authBusy = true; state.authError = ''; render();
   try {
     if (firebaseConfigured && state.services) {
@@ -693,6 +744,7 @@ appRoot.addEventListener('click', async (event) => {
   const action = el.dataset.action;
   try {
     if (action === 'open-cart') { state.drawer = 'cart'; render(); }
+    else if (action === 'auth-email-continue') { const emailInput = document.querySelector('#auth-form input[name="email"]'); state.authEmailValue = emailInput?.value?.trim() || ''; if (!state.authEmailValue) { emailInput?.reportValidity(); return; } state.authEmailExpanded = true; state.authError = ''; render(); document.querySelector('#auth-form input[name="password"]')?.focus(); }
     else if (action === 'close-cart') { state.drawer = ''; render(); }
     else if (action === 'quick-view') { state.quickProduct = el.dataset.id; render(); }
     else if (action === 'close-quick') { state.quickProduct = null; render(); }
@@ -717,7 +769,7 @@ appRoot.addEventListener('click', async (event) => {
     else if (action === 'select-colour') { const group = el.parentElement; group.querySelectorAll('.colour-option').forEach((x) => x.classList.remove('selected')); el.classList.add('selected'); }
     else if (action === 'logout') await logout();
     else if (action === 'google-signin') await googleSignIn();
-    else if (action === 'set-auth-method') { state.authMethod = el.dataset.method; state.phoneOtpSent = false; state.phoneConfirmation = null; state.authError = ''; render(); }
+    else if (action === 'set-auth-method') { state.authMethod = el.dataset.method; state.phoneOtpSent = false; state.phoneConfirmation = null; state.authError = ''; state.authEmailExpanded = false; render(); }
     else if (action === 'phone-edit') { state.phoneOtpSent = false; state.phoneConfirmation = null; state.authError = ''; render(); }
     else if (action === 'forgot-password') {
       const email = document.querySelector('#auth-form input[name="email"]')?.value?.trim();
