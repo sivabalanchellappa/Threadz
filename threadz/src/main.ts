@@ -1,4 +1,5 @@
-import 'bootstrap/dist/css/bootstrap.min.css';
-import '../styles.css';
-import './modern.css';
-import './main.js';
+if (new URLSearchParams(location.search).get('react-preview') === '1') {
+  import('./react-entry');
+} else {
+  import('./legacy-entry');
+}

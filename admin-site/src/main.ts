@@ -1,2 +1,5 @@
-import 'bootstrap/dist/css/bootstrap.min.css';
-import './admin.js';
+if (new URLSearchParams(location.search).get('react-preview') === '1') {
+  import('./react-entry');
+} else {
+  import('./legacy-entry');
+}
