@@ -122,3 +122,18 @@ body{background:radial-gradient(ellipse at 88% 0%,rgba(225,190,157,.34),transpar
 .brand-lockup .brand-logo{width:42px;height:54px;object-fit:contain;background:transparent;padding:0;border:0;box-shadow:none}
 @media(max-width:900px){.brand-lockup .brand-logo{width:38px;height:48px}}
 @media(max-width:620px){.brand-lockup .brand-logo{width:32px;height:42px}.admin-auth-brand img{width:48px;height:64px}}
+
+
+/* THREADZ & LOOMS — black authentication finish to match customer sign-in */
+.auth-page{background:#090909!important;color:#f5f1ed}
+.auth-card-unified{background:rgba(20,20,20,.96)!important;border:1px solid #343434!important;color:#f5f1ed;box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.06)!important}
+.auth-card-unified h1{color:#fff}
+.auth-card-unified>.muted,.auth-card-unified .auth-foot,.auth-card-unified .auth-legal{color:#aaa29d}
+.admin-auth-brand{color:#fff}
+.unified-email-form label,.phone-box label{color:#eee}
+.unified-email-form input,.phone-box input{background:#101010!important;border:1px solid #414141!important;color:#fff!important}
+.unified-email-form input::placeholder,.phone-box input::placeholder{color:#858585}
+.auth-card-unified .secondary{background:#171717;color:#f5f1ed;border-color:#414141}
+.auth-card-unified .primary{background:#fff;color:#101010}
+.auth-card-unified .or{color:#aaa}
+.auth-card-unified .or:before,.auth-card-unified .or:after{background:#393939}
