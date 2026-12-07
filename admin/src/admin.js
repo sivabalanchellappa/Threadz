@@ -64,108 +64,96 @@ function readable(e) {
   };
   return map[e?.code] || e?.message || 'Something went wrong. Please try again.';
 }
-function login(message='') {
-  root.innerHTML=`<main class="auth-page"><section class="auth-card auth-card-unified">
-    <a class="admin-auth-brand" href="https://threadz-kappa.vercel.app/" aria-label="Threadz & Looms">
-      <img src="https://raw.githubusercontent.com/sivabalanchellappa/Threadz/main/customer/assets/threadz-ribbon.svg" alt="Threadz ribbon logo">
-      <span>Threadz<small>&amp; LOOMS</small></span>
-    </a>
-    <div class="eyebrow">THREADZ &amp; LOOMS · ADMIN ACCESS</div>
-    <h1>Log in or sign up</h1>
-    <p class="muted">Access your store workspace with your email, Google account or phone.</p>
-    ${message?`<div class="notice error">${esc(message)}</div>`:''}
-    <form id="email-auth" class="unified-email-form">
-      <label>Email address<input id="admin-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
-      <div id="email-password-step" class="hidden">
-        <label>Password<input id="admin-password" name="password" type="password" minlength="6" autocomplete="current-password" placeholder="Your password"></label>
-        <label id="admin-name-wrap" class="hidden">Your name<input id="admin-name" name="name" autocomplete="name" placeholder="Full name"></label>
+function login(message='', view='login') {
+  let authView=view;
+  const renderAuth=()=>{
+    const isSignup=authView==='signup';
+    root.innerHTML=`<main class="auth-page"><section class="auth-card auth-card-unified">
+      <a class="admin-auth-brand" href="https://threadz-kappa.vercel.app/" aria-label="Threadz & Looms">
+        <img src="https://threadz-kappa.vercel.app/threadz-ribbon.svg" alt="Threadz ribbon logo" onerror="this.onerror=null;this.src='https://threadz-kappa.vercel.app/threadz-ribbon.svg'">
+        <span>Threadz<small>&amp; LOOMS</small></span>
+      </a>
+      <div class="eyebrow">THREADZ &amp; LOOMS · ADMIN ACCESS</div>
+      <h1>${isSignup?'Create your account':'Welcome back'}</h1>
+      <p class="muted">${isSignup?'Create your secure account. Admin access is granted only after owner approval.':'Sign in to your secure store workspace.'}</p>
+      ${message?`<div class="notice ${message.startsWith('Account created')?'success':'error'}">${esc(message)}</div>`:''}
+      <div class="auth-switch" role="tablist" aria-label="Account access">
+        <button type="button" class="${!isSignup?'selected':''}" data-view="login">Sign in</button>
+        <button type="button" class="${isSignup?'selected':''}" data-view="signup">Create account</button>
       </div>
-      <button class="primary full" id="email-continue" type="button">Continue with email</button>
-      <div id="email-actions" class="email-actions hidden">
-        <button class="primary" type="submit" data-auth-mode="signin">Sign in</button>
-        <button class="secondary" type="submit" data-auth-mode="signup">Create account</button>
+      <form id="email-auth" class="unified-email-form">
+        ${isSignup?'<label>Your name<input id="admin-name" name="name" required autocomplete="name" placeholder="Full name"></label>':''}
+        <label>Email address<input id="admin-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <label>Password<input id="admin-password" name="password" type="password" minlength="6" required autocomplete="${isSignup?'new-password':'current-password'}" placeholder="At least 6 characters"></label>
+        <button class="primary full" id="email-submit" type="submit">${isSignup?'Create account':'Sign in securely'}</button>
+      </form>
+      ${!isSignup?'<button class="text-button auth-forgot" id="forgot-password" type="button">Forgot password?</button>':''}
+      <div class="or"><span>or</span></div>
+      <button class="secondary full auth-provider" id="google-login"><span class="google-g">G</span> Continue with Google</button>
+      <button class="secondary full auth-provider" id="phone-toggle"><span class="phone-symbol">☎</span> Continue with phone</button>
+      <div id="phone-auth-panel" class="phone-box hidden">
+        <label>Country / region<input value="India (+91)" readonly aria-label="Country or region"></label>
+        <label>Phone number<input id="phone-number" type="tel" placeholder="+91 98765 43210" autocomplete="tel"></label>
+        <div id="recaptcha-container"></div>
+        <button class="primary full" id="send-code" type="button">Send verification code</button>
+        <form id="otp-form" class="hidden"><label>6-digit verification code<input id="otp-code" inputmode="numeric" maxlength="6" placeholder="123456" required></label><button class="primary full" type="submit">Verify &amp; continue</button></form>
       </div>
-    </form>
-    <div class="or"><span>or</span></div>
-    <button class="secondary full auth-provider" id="google-login"><span class="google-g">G</span> Continue with Google</button>
-    <button class="secondary full auth-provider" id="phone-toggle"><span class="phone-symbol">☎</span> Continue with phone</button>
-    <div id="phone-auth-panel" class="phone-box hidden">
-      <label>Country / region<input value="India (+91)" readonly aria-label="Country or region"></label>
-      <label>Phone number<input id="phone-number" type="tel" placeholder="+91 98765 43210" autocomplete="tel"></label>
-      <div id="recaptcha-container"></div>
-      <button class="primary full" id="send-code" type="button">Continue</button>
-      <form id="otp-form" class="hidden"><label>6-digit verification code<input id="otp-code" inputmode="numeric" maxlength="6" placeholder="123456" required></label><button class="primary full" type="submit">Verify &amp; continue</button></form>
-    </div>
-    <p class="auth-foot">New accounts start with customer access. An existing administrator must approve your account in Firebase before the admin dashboard opens.</p>
-    <p class="auth-legal">By continuing, you agree to the store's Terms of Use and Privacy Policy.</p>
-  </section></main>`;
-  let authMode='signin';
-  const emailStep=document.querySelector('#email-password-step');
-  const emailActions=document.querySelector('#email-actions');
-  const nameWrap=document.querySelector('#admin-name-wrap');
-  const emailInput=document.querySelector('#admin-email');
-  const passwordInput=document.querySelector('#admin-password');
-  document.querySelector('#email-continue').onclick=()=>{
-    if(!emailInput.reportValidity()) return;
-    emailStep.classList.remove('hidden');
-    emailActions.classList.remove('hidden');
-    document.querySelector('#email-continue').classList.add('hidden');
-    passwordInput.focus();
-  };
-  document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>{authMode=button.dataset.authMode;nameWrap.classList.toggle('hidden',authMode!=='signup');document.querySelector('#admin-name').required=authMode==='signup';passwordInput.autocomplete=authMode==='signup'?'new-password':'current-password';}));
-  document.querySelector('#email-auth').onsubmit=async e=>{
-    e.preventDefault();
-    const submitter=e.submitter;
-    if(submitter?.dataset.authMode) authMode=submitter.dataset.authMode;
-    const email=emailInput.value.trim();
-    const password=passwordInput.value;
-    const name=document.querySelector('#admin-name').value.trim();
-    if(!password){passwordInput.focus();return;}
-    try{
-      if(authMode==='signup'){
-        const c=await sdk.U.createUserWithEmailAndPassword(sdk.auth,email,password);
-        if(name) await sdk.U.updateProfile(c.user,{displayName:name});
-        await sdk.D.setDoc(sdk.D.doc(sdk.db,'users',c.user.uid),{displayName:name,email:c.user.email||'',phoneNumber:'',role:'user',createdAt:new Date().toISOString()},{merge:true});
-        await sdk.U.signOut(sdk.auth);
-        login('Account created. An existing administrator must approve your account before you can enter the admin portal.');
-      }else{
-        await sdk.U.signInWithEmailAndPassword(sdk.auth,email,password);
-      }
-    }catch(x){login(readable(x));}
-  };
-  document.querySelector('#google-login').onclick=async()=>{
-    try {
-      const provider=new sdk.U.GoogleAuthProvider();
-      provider.setCustomParameters({prompt:'select_account'});
-      try { await sdk.U.signInWithPopup(sdk.auth,provider); }
-      catch(popupError) {
-        if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(popupError?.code)) {
-          await sdk.U.signInWithRedirect(sdk.auth,provider); return;
+      <p class="auth-foot">New accounts receive customer access first. The store owner must approve an account before it can open the admin dashboard.</p>
+      <p class="auth-legal">Secure access for authorised THREADZ &amp; LOOMS administrators.</p>
+    </section></main>`;
+    document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{authView=button.dataset.view;renderAuth();});
+    document.querySelector('#email-auth').onsubmit=async e=>{
+      e.preventDefault();
+      const email=document.querySelector('#admin-email').value.trim();
+      const password=document.querySelector('#admin-password').value;
+      const name=document.querySelector('#admin-name')?.value.trim()||'';
+      const submit=document.querySelector('#email-submit');
+      submit.disabled=true; submit.textContent=isSignup?'Creating account…':'Signing in…';
+      try{
+        if(isSignup){
+          const credential=await sdk.U.createUserWithEmailAndPassword(sdk.auth,email,password);
+          if(name) await sdk.U.updateProfile(credential.user,{displayName:name});
+          await sdk.D.setDoc(sdk.D.doc(sdk.db,'users',credential.user.uid),{displayName:name,email:credential.user.email||'',phoneNumber:'',role:'user',createdAt:new Date().toISOString()},{merge:true});
+          await sdk.U.signOut(sdk.auth);
+          login('Account created successfully. Ask the store owner to approve your account for administrator access.','login');
+        } else {
+          await sdk.U.signInWithEmailAndPassword(sdk.auth,email,password);
         }
-        throw popupError;
-      }
-    } catch(e) {
-      console.error('Threadz & Looms admin Google sign-in failed:',{code:e?.code,message:e?.message});
-      login(readable(e));
-    }
+      }catch(error){login(readable(error),authView);}
+    };
+    const forgot=document.querySelector('#forgot-password');
+    if(forgot) forgot.onclick=async()=>{
+      const email=document.querySelector('#admin-email').value.trim();
+      if(!email){login('Enter your email address first, then choose Forgot password.','login');return;}
+      try{await sdk.U.sendPasswordResetEmail(sdk.auth,email);login('Password reset email sent. Check your inbox.','login');}
+      catch(error){login(readable(error),'login');}
+    };
+    document.querySelector('#google-login').onclick=async()=>{
+      try{
+        const provider=new sdk.U.GoogleAuthProvider(); provider.setCustomParameters({prompt:'select_account'});
+        try{await sdk.U.signInWithPopup(sdk.auth,provider);}
+        catch(error){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(error?.code)){await sdk.U.signInWithRedirect(sdk.auth,provider);return;}throw error;}
+      }catch(error){console.error('Admin Google sign-in failed:',{code:error?.code,message:error?.message});login(readable(error),authView);}
+    };
+    document.querySelector('#phone-toggle').onclick=()=>{
+      document.querySelector('#phone-auth-panel').classList.toggle('hidden');
+      document.querySelector('#phone-number').focus();
+    };
+    document.querySelector('#send-code').onclick=async()=>{
+      const phone=document.querySelector('#phone-number').value.trim().replace(/[\\s()-]/g,'');
+      if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){login('Enter a valid phone number with country code, for example +91 98765 43210.',authView);return;}
+      try{
+        if(verifier){verifier.clear();verifier=null;}
+        verifier=new sdk.U.RecaptchaVerifier(sdk.auth,'recaptcha-container',{size:'normal'});
+        await verifier.render();
+        confirmation=await sdk.U.signInWithPhoneNumber(sdk.auth,phone,verifier);
+        document.querySelector('#otp-form').classList.remove('hidden');
+        document.querySelector('#send-code').textContent='Code sent — resend';
+      }catch(error){login(readable(error),authView);}
+    };
+    document.querySelector('#otp-form').onsubmit=async e=>{e.preventDefault();try{await confirmation.confirm(document.querySelector('#otp-code').value.trim());}catch(error){login(readable(error),authView);}};
   };
-  document.querySelector('#phone-toggle').onclick=()=>{
-    document.querySelector('#phone-auth-panel').classList.toggle('hidden');
-    document.querySelector('#phone-number').focus();
-  };
-  document.querySelector('#send-code').onclick=async()=>{
-    const phone=document.querySelector('#phone-number').value.trim().replace(/[\s()-]/g,'');
-    if(!/^\+[1-9]\d{7,14}$/.test(phone)){login('Enter a valid phone number with country code, for example +91 98765 43210.');return;}
-    try{
-      if(verifier){verifier.clear();verifier=null;}
-      verifier=new sdk.U.RecaptchaVerifier(sdk.auth,'recaptcha-container',{size:'normal'});
-      await verifier.render();
-      confirmation=await sdk.U.signInWithPhoneNumber(sdk.auth,phone,verifier);
-      document.querySelector('#otp-form').classList.remove('hidden');
-      document.querySelector('#send-code').textContent='Code sent — resend';
-    }catch(e){login(readable(e));}
-  };
-  document.querySelector('#otp-form').onsubmit=async e=>{e.preventDefault();try{await confirmation.confirm(document.querySelector('#otp-code').value.trim());}catch(x){login(readable(x));}};
+  renderAuth();
 }
 async function reload(){
   const D=sdk.D;
@@ -180,7 +168,7 @@ async function reload(){
 }
 const nav=[['overview','Overview'],['products','Products'],['orders','Orders'],['customers','Customers'],['social','Social links']];
 function render(){
-  root.innerHTML=`<div class="app-shell"><aside class="sidebar"><a class="brand-lockup" href="#"><img class="brand-logo" src="https://raw.githubusercontent.com/sivabalanchellappa/Threadz/main/customer/assets/threadz-ribbon.svg" alt="Threadz ribbon logo"><span>Threadz<small>&amp; LOOMS</small></span></a><div class="nav-label">MANAGE STORE</div><nav>${nav.map(([id,label])=>`<button data-page="${id}" class="${page===id?'active':''}"><span>${label}</span><small>${id==='products'?products.length:id==='orders'?orders.length:id==='customers'?customers.filter(x=>x.role!=='admin').length:''}</small></button>`).join('')}</nav><div class="sidebar-bottom"><div class="admin-avatar">${esc((profile.displayName||user.email||'A').slice(0,1).toUpperCase())}</div><div class="admin-identity"><b>${esc(profile.displayName||'Store administrator')}</b><small>${esc(user.email||user.phoneNumber||'Verified account')}</small></div><button id="logout" class="logout">Sign out ↗</button></div></aside>
+  root.innerHTML=`<div class="app-shell"><aside class="sidebar"><a class="brand-lockup" href="#"><img class="brand-logo" src="https://threadz-kappa.vercel.app/threadz-ribbon.svg" alt="Threadz ribbon logo"><span>Threadz<small>&amp; LOOMS</small></span></a><div class="nav-label">MANAGE STORE</div><nav>${nav.map(([id,label])=>`<button data-page="${id}" class="${page===id?'active':''}"><span>${label}</span><small>${id==='products'?products.length:id==='orders'?orders.length:id==='customers'?customers.filter(x=>x.role!=='admin').length:''}</small></button>`).join('')}</nav><div class="sidebar-bottom"><div class="admin-avatar">${esc((profile.displayName||user.email||'A').slice(0,1).toUpperCase())}</div><div class="admin-identity"><b>${esc(profile.displayName||'Store administrator')}</b><small>${esc(user.email||user.phoneNumber||'Verified account')}</small></div><button id="logout" class="logout">Sign out ↗</button></div></aside>
   <main class="main-area"><header class="topbar"><div><div class="eyebrow">THREADZ & LOOMS CONTROL CENTRE</div><h1>${nav.find(x=>x[0]===page)?.[1]||'Overview'}</h1></div><div class="top-actions"><span class="live-dot">Connected</span><a class="store-link" href="https://threadz-kappa.vercel.app" target="_blank" rel="noreferrer">View storefront ↗</a></div></header><div id="page-content">${pageView()}</div></main></div>`;
   document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;render();});
   document.querySelector('#logout').onclick=()=>sdk.U.signOut(sdk.auth);
