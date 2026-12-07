@@ -67,7 +67,7 @@ function readable(e) {
 function login(message='') {
   root.innerHTML=`<main class="auth-page"><section class="auth-card auth-card-unified">
     <a class="admin-auth-brand" href="https://threadz-kappa.vercel.app/" aria-label="Threadz & Looms">
-      <img src="https://raw.githubusercontent.com/sivabalanchellappa/Threadz/main/customer/assets/threadz-logo-original.png" alt="Threadz ribbon logo">
+      <img src="https://raw.githubusercontent.com/sivabalanchellappa/Threadz/main/customer/assets/threadz-ribbon.svg" alt="Threadz ribbon logo">
       <span>Threadz<small>&amp; LOOMS</small></span>
     </a>
     <div class="eyebrow">THREADZ &amp; LOOMS · ADMIN ACCESS</div>
@@ -180,7 +180,7 @@ async function reload(){
 }
 const nav=[['overview','Overview'],['products','Products'],['orders','Orders'],['customers','Customers'],['social','Social links']];
 function render(){
-  root.innerHTML=`<div class="app-shell"><aside class="sidebar"><a class="brand-lockup" href="#"><img class="brand-logo" src="https://raw.githubusercontent.com/sivabalanchellappa/Threadz/main/customer/assets/threadz-logo-original.png" alt="Threadz ribbon logo"><span>Threadz<small>&amp; LOOMS</small></span></a><div class="nav-label">MANAGE STORE</div><nav>${nav.map(([id,label])=>`<button data-page="${id}" class="${page===id?'active':''}"><span>${label}</span><small>${id==='products'?products.length:id==='orders'?orders.length:id==='customers'?customers.filter(x=>x.role!=='admin').length:''}</small></button>`).join('')}</nav><div class="sidebar-bottom"><div class="admin-avatar">${esc((profile.displayName||user.email||'A').slice(0,1).toUpperCase())}</div><div class="admin-identity"><b>${esc(profile.displayName||'Store administrator')}</b><small>${esc(user.email||user.phoneNumber||'Verified account')}</small></div><button id="logout" class="logout">Sign out ↗</button></div></aside>
+  root.innerHTML=`<div class="app-shell"><aside class="sidebar"><a class="brand-lockup" href="#"><img class="brand-logo" src="https://raw.githubusercontent.com/sivabalanchellappa/Threadz/main/customer/assets/threadz-ribbon.svg" alt="Threadz ribbon logo"><span>Threadz<small>&amp; LOOMS</small></span></a><div class="nav-label">MANAGE STORE</div><nav>${nav.map(([id,label])=>`<button data-page="${id}" class="${page===id?'active':''}"><span>${label}</span><small>${id==='products'?products.length:id==='orders'?orders.length:id==='customers'?customers.filter(x=>x.role!=='admin').length:''}</small></button>`).join('')}</nav><div class="sidebar-bottom"><div class="admin-avatar">${esc((profile.displayName||user.email||'A').slice(0,1).toUpperCase())}</div><div class="admin-identity"><b>${esc(profile.displayName||'Store administrator')}</b><small>${esc(user.email||user.phoneNumber||'Verified account')}</small></div><button id="logout" class="logout">Sign out ↗</button></div></aside>
   <main class="main-area"><header class="topbar"><div><div class="eyebrow">THREADZ & LOOMS CONTROL CENTRE</div><h1>${nav.find(x=>x[0]===page)?.[1]||'Overview'}</h1></div><div class="top-actions"><span class="live-dot">Connected</span><a class="store-link" href="https://threadz-kappa.vercel.app" target="_blank" rel="noreferrer">View storefront ↗</a></div></header><div id="page-content">${pageView()}</div></main></div>`;
   document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;render();});
   document.querySelector('#logout').onclick=()=>sdk.U.signOut(sdk.auth);
