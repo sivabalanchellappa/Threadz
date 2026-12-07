@@ -137,3 +137,19 @@ body{background:radial-gradient(ellipse at 88% 0%,rgba(225,190,157,.34),transpar
 .auth-card-unified .primary{background:#fff;color:#101010}
 .auth-card-unified .or{color:#aaa}
 .auth-card-unified .or:before,.auth-card-unified .or:after{background:#393939}
+
+
+/* THREADZ & LOOMS shared authentication palette — warm peach reference */
+:root{--threadz-auth-peach:#FBE8D2;--threadz-auth-paper:#FFF8EF;--threadz-auth-rose:#C92E3B}
+.auth-page{background:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.34),transparent 42%),linear-gradient(135deg,#FBE8D2 0%,#F9E2C6 100%)!important;color:#302723!important}
+.auth-card-unified{background:rgba(255,248,239,.88)!important;border:1px solid rgba(255,255,255,.82)!important;color:#302723!important;box-shadow:0 24px 70px rgba(104,67,42,.13),inset 0 1px rgba(255,255,255,.9)!important}
+.auth-card-unified h1{color:#302723!important}
+.auth-card-unified>.muted,.auth-card-unified .auth-foot,.auth-card-unified .auth-legal{color:#77685d!important}
+.admin-auth-brand{color:#302723!important}
+.unified-email-form label,.phone-box label{color:#514238!important}
+.unified-email-form input,.phone-box input{background:#fffaf4!important;border:1px solid #e6d2bd!important;color:#302723!important}
+.unified-email-form input::placeholder,.phone-box input::placeholder{color:#a89788!important}
+.auth-card-unified .secondary{background:#fffaf4!important;color:#45372f!important;border-color:#e5d2bf!important}
+.auth-card-unified .primary{background:linear-gradient(135deg,#342923,#5b4035)!important;color:#fff!important}
+.auth-card-unified .or{color:#907e70!important}
+.auth-card-unified .or:before,.auth-card-unified .or:after{background:#e5d3c1!important}
