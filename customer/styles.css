@@ -199,3 +199,9 @@
 .auth-back-round{color:#45372f!important;background:rgba(255,250,244,.8)!important;border:1px solid #e5d2bf!important}
 .threadz-auth-error{color:#8d302c!important;background:#fff0e9!important}
 @media(max-width:700px){.threadz-auth-panel{padding:24px 18px!important}}
+
+/* Use the standalone red ribbon mark consistently; no square logo tile */
+.brand img{width:42px!important;height:62px!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+.threadz-auth-brand img{width:48px!important;height:72px!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+.admin-sidebar .brand img{width:30px!important;height:46px!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important}
+@media(max-width:760px){.brand img{width:34px!important;height:50px!important}.threadz-auth-brand img{width:42px!important;height:64px!important}}
