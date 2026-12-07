@@ -182,3 +182,20 @@
 .threadz-auth-page input{background:#fffaf4!important;color:#302723!important;border-color:#e6d2bd!important}
 .threadz-auth-page .auth-kicker{color:#a76b57}
 @media(max-width:700px){.threadz-auth-page{padding:18px!important}.threadz-auth-panel{border-radius:20px!important}.threadz-auth-brand img{width:48px;height:64px}}
+
+/* Customer auth contrast fixes for the shared warm-peach theme */
+.threadz-auth-page{color:#302723!important}
+.threadz-auth-panel{padding:clamp(24px,4vw,42px)!important;background:rgba(255,248,239,.88)!important;border:1px solid rgba(255,255,255,.82)!important;border-radius:24px;box-shadow:0 24px 70px rgba(104,67,42,.13)!important}
+.threadz-auth-brand>span{color:#302723!important}
+.threadz-auth-panel h1{color:#302723!important}
+.threadz-auth-panel .auth-intro,.threadz-auth-panel .threadz-auth-switch,.threadz-auth-panel .threadz-auth-legal{color:#77685d!important}
+.threadz-auth-panel label{color:#514238!important}
+.threadz-auth-panel input{height:52px!important;border:1px solid #e6d2bd!important;border-radius:10px!important;background:#fffaf4!important;color:#302723!important}
+.threadz-auth-panel input::placeholder{color:#a89788!important}
+.threadz-auth-panel .threadz-auth-provider{background:#fffaf4!important;color:#45372f!important;border:1px solid #e5d2bf!important;border-radius:999px!important}
+.threadz-auth-panel .auth-continue{background:linear-gradient(135deg,#342923,#5b4035)!important;color:#fff!important;border-radius:999px!important}
+.threadz-auth-panel .threadz-auth-divider{color:#907e70!important}
+.threadz-auth-panel .threadz-auth-divider:before,.threadz-auth-panel .threadz-auth-divider:after{background:#e5d3c1!important}
+.auth-back-round{color:#45372f!important;background:rgba(255,250,244,.8)!important;border:1px solid #e5d2bf!important}
+.threadz-auth-error{color:#8d302c!important;background:#fff0e9!important}
+@media(max-width:700px){.threadz-auth-panel{padding:24px 18px!important}}
