@@ -171,3 +171,14 @@
 .auth-form-side .auth-brand{color:#fff}
 .auth-terms{color:#928984}
 @media(max-width:760px){.auth-page{background:#090909!important}.auth-form-side{background:#090909!important}}
+
+
+/* THREADZ & LOOMS customer login and sign-up — matching warm peach reference */
+.threadz-auth-page{background:linear-gradient(135deg,#FBE8D2 0%,#F9E2C6 100%)!important;color:#302723}
+.threadz-auth-panel{background:rgba(255,248,239,.88)!important;border:1px solid rgba(255,255,255,.82)!important;box-shadow:0 24px 70px rgba(104,67,42,.13)!important;border-radius:24px}
+.threadz-auth-brand{color:#302723!important}
+.threadz-auth-brand img{width:58px;height:76px;object-fit:contain;background:transparent}
+.threadz-auth-brand small{color:#c92e3b!important}
+.threadz-auth-page input{background:#fffaf4!important;color:#302723!important;border-color:#e6d2bd!important}
+.threadz-auth-page .auth-kicker{color:#a76b57}
+@media(max-width:700px){.threadz-auth-page{padding:18px!important}.threadz-auth-panel{border-radius:20px!important}.threadz-auth-brand img{width:48px;height:64px}}
