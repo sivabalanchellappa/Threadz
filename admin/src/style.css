@@ -153,3 +153,9 @@ body{background:radial-gradient(ellipse at 88% 0%,rgba(225,190,157,.34),transpar
 .auth-card-unified .primary{background:linear-gradient(135deg,#342923,#5b4035)!important;color:#fff!important}
 .auth-card-unified .or{color:#907e70!important}
 .auth-card-unified .or:before,.auth-card-unified .or:after{background:#e5d3c1!important}
+
+/* Correct standalone ribbon logo — remove legacy square logo treatment */
+.brand-lockup .brand-logo{width:42px;height:64px;object-fit:contain;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:block}
+.brand-lockup{gap:13px}
+@media(max-width:900px){.brand-lockup .brand-logo{width:34px;height:52px}}
+@media(max-width:620px){.brand-lockup .brand-logo{width:30px;height:46px}}
