@@ -135,3 +135,21 @@
  .threadz-auth-panel h1{font-size:27px}
  .threadz-auth-provider{font-size:14px}
 }
+
+
+/* THREADZ & LOOMS — dark customer authentication experience */
+.auth-page{background:#090909!important;color:#f5f1ed}
+.auth-form-side{background:radial-gradient(ellipse at 50% 0%,rgba(185,52,64,.16),transparent 48%),#090909!important;color:#f5f1ed}
+.auth-card{color:#f5f1ed}
+.auth-card h1,.auth-card h2{color:#fff}
+.auth-card>p,.auth-card .auth-switch,.auth-card .auth-extra{color:#b9b0aa}
+.auth-card input:not([type=checkbox]){background:#171717!important;border:1px solid #393333!important;color:#fff!important}
+.auth-card input::placeholder{color:#8f8580}
+.auth-card input:focus{border-color:#c83a46!important}
+.auth-card form>label{color:#e5ddd7}
+.auth-form-side .auth-brand{color:#fff}
+.auth-terms{color:#928984}
+.auth-card .google-button{background:#171717;color:#f5f1ed;border-color:#393333}
+.auth-card .auth-submit{background:#f5f1ed;color:#111}
+.auth-card .auth-submit:hover{background:#d8d0ca}
+@media(max-width:760px){.auth-page{background:#090909!important}.auth-image{min-height:38vh}.auth-form-side{padding:95px 22px 60px}}
