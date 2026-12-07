@@ -159,3 +159,14 @@ body{background:radial-gradient(ellipse at 88% 0%,rgba(225,190,157,.34),transpar
 .brand-lockup{gap:13px}
 @media(max-width:900px){.brand-lockup .brand-logo{width:34px;height:52px}}
 @media(max-width:620px){.brand-lockup .brand-logo{width:30px;height:46px}}
+
+
+/* Clear, separate sign-in and sign-up views */
+.auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin:18px 0 20px;border:1px solid #e5d3c1;border-radius:999px;background:rgba(255,250,244,.8)}
+.auth-switch button{min-height:42px;border:0;border-radius:999px;background:transparent;color:#6f5e51;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.auth-switch button.selected{background:#3b2d27;color:#fff;box-shadow:0 5px 16px rgba(59,45,39,.16)}
+.auth-forgot{display:block;margin:12px 0 0 auto;padding:5px 0;color:#8c4a45;font-size:11px}
+.auth-card-unified .notice.success{padding:12px 14px;border:1px solid #c9dfc9;border-radius:12px;background:#f0f8ef;color:#315d35;font-size:12px;line-height:1.5}
+.auth-card-unified .notice.error{padding:12px 14px;border:1px solid #e8c5bd;border-radius:12px;background:#fff1ed;color:#8c332b;font-size:12px;line-height:1.5}
+.auth-card-unified button:disabled{opacity:.65;cursor:wait;transform:none}
+@media(max-width:520px){.auth-switch{margin:15px 0}.auth-switch button{min-height:44px}}
