@@ -153,3 +153,21 @@
 .auth-card .auth-submit{background:#f5f1ed;color:#111}
 .auth-card .auth-submit:hover{background:#d8d0ca}
 @media(max-width:760px){.auth-page{background:#090909!important}.auth-image{min-height:38vh}.auth-form-side{padding:95px 22px 60px}}
+
+
+/* THREADZ & LOOMS — consistent black login / sign-up background */
+.auth-page{background:#090909!important;color:#f5f1ed}
+.auth-form-side{background:radial-gradient(ellipse at 50% 0%,rgba(201,39,50,.14),transparent 48%),#090909!important;color:#f5f1ed}
+.auth-card{background:transparent!important;color:#f5f1ed}
+.auth-card h1,.auth-card h2{color:#fff}
+.auth-card>p,.auth-card .auth-switch,.auth-card .auth-extra{color:#b9b0aa}
+.auth-card form>label{color:#eee7e2}
+.auth-card input:not([type=checkbox]){background:#171717!important;border:1px solid #414141!important;color:#fff!important}
+.auth-card input::placeholder{color:#8f8580}
+.auth-card input:focus{border-color:#d52c3a!important;box-shadow:0 0 0 3px rgba(213,44,58,.14)}
+.auth-card .google-button{background:#171717!important;color:#f5f1ed!important;border-color:#414141!important}
+.auth-card .auth-submit{background:#fff!important;color:#111!important}
+.auth-card .auth-submit:hover{background:#e8e2dc!important}
+.auth-form-side .auth-brand{color:#fff}
+.auth-terms{color:#928984}
+@media(max-width:760px){.auth-page{background:#090909!important}.auth-form-side{background:#090909!important}}
