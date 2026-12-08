@@ -11,7 +11,7 @@ let sdk, user, profile={}, page='overview', products=[], customers=[], orders=[]
 async function init() {
   // Keep Firebase CDN imports as literal external URLs. Vite otherwise rewrites
   // template-string imports into invalid relative paths such as ../https:/...
-  const [A,U,D,S] = await Promise.all([
+  const [A,U,D,S,F] = await Promise.all([
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
