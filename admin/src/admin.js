@@ -74,12 +74,12 @@ function login(message='', view='login') {
         <span>Threadz<small>&amp; LOOMS</small></span>
       </a>
       <div class="eyebrow">THREADZ &amp; LOOMS · ADMIN ACCESS</div>
-      <h1>${isSignup?'Create your account':'Welcome back'}</h1>
-      <p class="muted">${isSignup?'Create your secure account. Admin access is granted only after owner approval.':'Sign in to your secure store workspace.'}</p>
+      <h1>Log in or sign up</h1>
+      <p class="muted">${isSignup?'Create your account here. Admin access is enabled only after owner approval.':'Sign in to your secure THREADZ administrator workspace.'}</p>
       ${message?`<div class="notice ${message.startsWith('Account created')?'success':'error'}">${esc(message)}</div>`:''}
       <div class="auth-switch" role="tablist" aria-label="Account access">
-        <button type="button" class="${!isSignup?'selected':''}" data-view="login">Sign in</button>
-        <button type="button" class="${isSignup?'selected':''}" data-view="signup">Create account</button>
+        <button type="button" class="${!isSignup?'selected':''}" data-view="login">Log in</button>
+        <button type="button" class="${isSignup?'selected':''}" data-view="signup">Sign up</button>
       </div>
       <form id="email-auth" class="unified-email-form">
         ${isSignup?'<label>Your name<input id="admin-name" name="name" required autocomplete="name" placeholder="Full name"></label>':''}
