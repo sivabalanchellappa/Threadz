@@ -49,6 +49,8 @@ async function init() {
 function readable(e) {
   const map={
     'auth/invalid-credential':'Email or password is incorrect.',
+    'auth/api-key-not-valid':'Firebase rejected the Web API key. In Firebase Project settings → General, copy the current Web App config and verify the API key is active in Google Cloud APIs & Services → Credentials.',
+    'auth/invalid-api-key':'Firebase rejected the Web API key. Check the current THREADZ-LOOMS Web App configuration and API key restrictions.',
     'auth/user-not-found':'No account found. Create an account first.',
     'auth/email-already-in-use':'This email already has an account. Sign in instead.',
     'auth/weak-password':'Use a password with at least 6 characters.',
@@ -59,15 +61,17 @@ function readable(e) {
     'auth/unauthorized-domain':'Add threadz-admin.vercel.app under Firebase Authentication → Settings → Authorized domains.',
     'auth/operation-not-allowed':'Enable Google in Firebase Authentication → Sign-in method.',
     'auth/invalid-oauth-client-id':'Check the Google Web OAuth client ID and secret in Firebase Authentication.',
-    'auth/internal-error':'Firebase could not complete Google sign-in. Verify the Google provider and matching Web OAuth client ID/secret in Firebase and Google Cloud.',
+    'auth/internal-error':'Google sign-in could not complete. Check that Google is enabled in Firebase Authentication, the Web OAuth client ID is selected in the Google provider settings, and the OAuth client has this exact origin and Firebase redirect URI.',
     'unavailable':'Firestore cannot reach the server. Check your internet connection, then retry; your account and store data have not been deleted.'
   };
   return map[e?.code] || e?.message || 'Something went wrong. Please try again.';
 }
-function login(message='', view='login') {
-  let authView=view;
+function login(message='', stage='email', initialEmail='') {
+  let authStage=stage;
+  let emailValue=initialEmail;
+  let authChoice='login';
   const renderAuth=()=>{
-    const isSignup=authView==='signup';
+    const needsPassword=authStage==='password';
     root.innerHTML=`<main class="auth-page"><section class="auth-card auth-card-unified">
       <a class="admin-auth-brand" href="https://threadz-kappa.vercel.app/" aria-label="Threadz & Looms">
         <img src="/threadz-ribbon.svg" alt="Threadz ribbon logo">
@@ -75,22 +79,22 @@ function login(message='', view='login') {
       </a>
       <div class="eyebrow">THREADZ &amp; LOOMS · ADMIN ACCESS</div>
       <h1>Log in or sign up</h1>
-      <p class="muted">${isSignup?'Create your account here. Admin access is enabled only after owner approval.':'Sign in to your secure THREADZ administrator workspace.'}</p>
-      ${message?`<div class="notice ${message.startsWith('Account created')?'success':'error'}">${esc(message)}</div>`:''}
-      <div class="auth-switch" role="tablist" aria-label="Account access">
-        <button type="button" class="${!isSignup?'selected':''}" data-view="login">Log in</button>
-        <button type="button" class="${isSignup?'selected':''}" data-view="signup">Sign up</button>
-      </div>
+      <p class="muted">Access your secure store workspace. New accounts require owner approval before admin access is granted.</p>
+      ${message?`<div class="notice ${message.startsWith('Account created')||message.startsWith('Password reset')?'success':'error'}">${esc(message)}</div>`:''}
       <form id="email-auth" class="unified-email-form">
-        ${isSignup?'<label>Your name<input id="admin-name" name="name" required autocomplete="name" placeholder="Full name"></label>':''}
-        <label>Email address<input id="admin-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
-        <label>Password<input id="admin-password" name="password" type="password" minlength="6" required autocomplete="${isSignup?'new-password':'current-password'}" placeholder="At least 6 characters"></label>
-        <button class="primary full" id="email-submit" type="submit">${isSignup?'Create account':'Sign in securely'}</button>
+        <label>Email address<input id="admin-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" value="${esc(emailValue)}" ${needsPassword?'readonly':''}></label>
+        ${needsPassword?`<div class="auth-choice" role="group" aria-label="Choose account action">
+          <button type="button" class="${authChoice==='login'?'active':''}" data-auth-choice="login">Log in</button>
+          <button type="button" class="${authChoice==='signup'?'active':''}" data-auth-choice="signup">Create account</button>
+        </div>
+        ${authChoice==='signup'?'<label>Your name<input id="admin-name" name="name" required autocomplete="name" placeholder="Full name"></label>':''}
+        <label>Password<input id="admin-password" name="password" type="password" minlength="6" required autocomplete="${authChoice==='signup'?'new-password':'current-password'}" placeholder="At least 6 characters"></label>
+        <button class="primary full" id="email-submit" type="submit">${authChoice==='signup'?'Create account':'Sign in securely'}</button>
+        ${authChoice==='login'?'<button class="text-button auth-forgot" id="forgot-password" type="button">Forgot password?</button>':''}
+        <button class="text-button auth-back" id="change-email" type="button">← Use a different email</button>`:`
+        <button class="primary full" id="email-continue" type="submit">Continue</button>`}
       </form>
-      ${!isSignup?'<button class="text-button auth-forgot" id="forgot-password" type="button">Forgot password?</button>':''}
-      <div class="or"><span>or</span></div>
-      <button class="secondary full auth-provider" id="google-login"><span class="google-g">G</span> Continue with Google</button>
-      <button class="secondary full auth-provider" id="phone-toggle"><span class="phone-symbol">☎</span> Continue with phone</button>
+      ${needsPassword?'':'<div class="or"><span>or</span></div><button class="secondary full auth-provider" id="google-login"><span class="google-g">G</span> Continue with Google</button><button class="secondary full auth-provider" id="phone-toggle"><span class="phone-symbol">☎</span> Continue with phone</button>'}
       <div id="phone-auth-panel" class="phone-box hidden">
         <label>Country / region<input value="India (+91)" readonly aria-label="Country or region"></label>
         <label>Phone number<input id="phone-number" type="tel" placeholder="+91 98765 43210" autocomplete="tel"></label>
@@ -98,60 +102,79 @@ function login(message='', view='login') {
         <button class="primary full" id="send-code" type="button">Send verification code</button>
         <form id="otp-form" class="hidden"><label>6-digit verification code<input id="otp-code" inputmode="numeric" maxlength="6" placeholder="123456" required></label><button class="primary full" type="submit">Verify &amp; continue</button></form>
       </div>
-      <p class="auth-foot">New accounts receive customer access first. The store owner must approve an account before it can open the admin dashboard.</p>
-      <p class="auth-legal">Secure access for authorised THREADZ &amp; LOOMS administrators.</p>
+      <p class="auth-foot">New accounts receive standard customer access first. The store owner must approve an account before it can open the admin dashboard.</p>
+      <p class="auth-legal">Terms of Use · Privacy Policy</p>
     </section></main>`;
-    document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{authView=button.dataset.view;renderAuth();});
-    document.querySelector('#email-auth').onsubmit=async e=>{
+    const emailForm=document.querySelector('#email-auth');
+    emailForm.onsubmit=async e=>{
       e.preventDefault();
       const email=document.querySelector('#admin-email').value.trim();
+      if(!needsPassword){
+        if(!email){login('Enter your email address to continue.','email');return;}
+        emailValue=email;authStage='password';authChoice='login';renderAuth();return;
+      }
       const password=document.querySelector('#admin-password').value;
       const name=document.querySelector('#admin-name')?.value.trim()||'';
       const submit=document.querySelector('#email-submit');
-      submit.disabled=true; submit.textContent=isSignup?'Creating account…':'Signing in…';
+      submit.disabled=true;submit.textContent=authChoice==='signup'?'Creating account…':'Signing in…';
       try{
-        if(isSignup){
+        if(authChoice==='signup'){
           const credential=await sdk.U.createUserWithEmailAndPassword(sdk.auth,email,password);
-          if(name) await sdk.U.updateProfile(credential.user,{displayName:name});
+          if(name)await sdk.U.updateProfile(credential.user,{displayName:name});
           await sdk.D.setDoc(sdk.D.doc(sdk.db,'users',credential.user.uid),{displayName:name,email:credential.user.email||'',phoneNumber:'',role:'user',createdAt:new Date().toISOString()},{merge:true});
           await sdk.U.signOut(sdk.auth);
-          login('Account created successfully. Ask the store owner to approve your account for administrator access.','login');
-        } else {
+          login('Account created successfully. Ask the store owner to approve your account for administrator access.','email');
+        }else{
           await sdk.U.signInWithEmailAndPassword(sdk.auth,email,password);
         }
-      }catch(error){login(readable(error),authView);}
+      }catch(error){console.error('Admin email authentication failed:',{code:error?.code,message:error?.message});login(readable(error),'password',email);}
     };
+    document.querySelectorAll('[data-auth-choice]').forEach(button=>button.onclick=()=>{authChoice=button.dataset.authChoice;renderAuth();});
+    const changeEmail=document.querySelector('#change-email');
+    if(changeEmail)changeEmail.onclick=()=>{authStage='email';renderAuth();};
     const forgot=document.querySelector('#forgot-password');
-    if(forgot) forgot.onclick=async()=>{
+    if(forgot)forgot.onclick=async()=>{
       const email=document.querySelector('#admin-email').value.trim();
-      if(!email){login('Enter your email address first, then choose Forgot password.','login');return;}
-      try{await sdk.U.sendPasswordResetEmail(sdk.auth,email);login('Password reset email sent. Check your inbox.','login');}
-      catch(error){login(readable(error),'login');}
+      try{await sdk.U.sendPasswordResetEmail(sdk.auth,email);login('Password reset email sent. Check your inbox.','email');}
+      catch(error){login(readable(error),'password',email);}
     };
-    document.querySelector('#google-login').onclick=async()=>{
+    const google=document.querySelector('#google-login');
+    if(google)google.onclick=async()=>{
+      google.disabled=true;google.textContent='Connecting to Google…';
       try{
-        const provider=new sdk.U.GoogleAuthProvider(); provider.setCustomParameters({prompt:'select_account'});
-        try{await sdk.U.signInWithPopup(sdk.auth,provider);}
-        catch(error){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(error?.code)){await sdk.U.signInWithRedirect(sdk.auth,provider);return;}throw error;}
-      }catch(error){console.error('Admin Google sign-in failed:',{code:error?.code,message:error?.message});login(readable(error),authView);}
+        const provider=new sdk.U.GoogleAuthProvider();
+        provider.setCustomParameters({prompt:'select_account'});
+        // Redirect is more reliable than popups in Android in-app browsers.
+        if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+          await sdk.U.signInWithRedirect(sdk.auth,provider);
+          return;
+        }
+        await sdk.U.signInWithPopup(sdk.auth,provider);
+      }catch(error){
+        console.error('Admin Google sign-in failed:',{code:error?.code,message:error?.message,projectId:config.projectId,authDomain:config.authDomain});
+        login(readable(error),authStage,emailValue);
+      }
     };
-    document.querySelector('#phone-toggle').onclick=()=>{
+    const phoneToggle=document.querySelector('#phone-toggle');
+    if(phoneToggle)phoneToggle.onclick=()=>{
       document.querySelector('#phone-auth-panel').classList.toggle('hidden');
       document.querySelector('#phone-number').focus();
     };
-    document.querySelector('#send-code').onclick=async()=>{
+    const sendCode=document.querySelector('#send-code');
+    if(sendCode)sendCode.onclick=async()=>{
       const phone=document.querySelector('#phone-number').value.trim().replace(/[\\s()-]/g,'');
-      if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){login('Enter a valid phone number with country code, for example +91 98765 43210.',authView);return;}
+      if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){login('Enter a valid phone number with country code, for example +91 98765 43210.',authStage,emailValue);return;}
       try{
         if(verifier){verifier.clear();verifier=null;}
         verifier=new sdk.U.RecaptchaVerifier(sdk.auth,'recaptcha-container',{size:'normal'});
         await verifier.render();
         confirmation=await sdk.U.signInWithPhoneNumber(sdk.auth,phone,verifier);
         document.querySelector('#otp-form').classList.remove('hidden');
-        document.querySelector('#send-code').textContent='Code sent — resend';
-      }catch(error){login(readable(error),authView);}
+        sendCode.textContent='Code sent — resend';
+      }catch(error){login(readable(error),authStage,emailValue);}
     };
-    document.querySelector('#otp-form').onsubmit=async e=>{e.preventDefault();try{await confirmation.confirm(document.querySelector('#otp-code').value.trim());}catch(error){login(readable(error),authView);}};
+    const otpForm=document.querySelector('#otp-form');
+    if(otpForm)otpForm.onsubmit=async e=>{e.preventDefault();try{await confirmation.confirm(document.querySelector('#otp-code').value.trim());}catch(error){login(readable(error),authStage,emailValue);}};
   };
   renderAuth();
 }
