@@ -61,13 +61,13 @@ This local-only switch is ignored as soon as Firebase is configured. Never use i
 1. Create a Firebase project and register a **Web app** in Project settings.
 2. Enable **Email/Password**, **Google**, and **Phone** under Authentication → Sign-in method. For phone sign-in, configure the SMS region policy (allow India), add your deployed Vercel domain under Authentication → Settings → Authorized domains, and configure billing/SMS quotas as required. Firebase Phone Auth uses an invisible reCAPTCHA challenge before sending an SMS. For development, add Firebase test phone numbers in Authentication → Sign-in method → Phone numbers for testing (these do not send real SMS).
 3. Create a Cloud Firestore database and a Firebase Storage bucket.
-4. The Firebase web app config for `threadz-clothes` is already filled into `src/firebase.js`. It initializes Firebase App, Authentication, Firestore, Storage, and Analytics (Analytics starts only where the browser supports it). These browser config values are public identifiers; the security rules protect your data.
+4. The customer Firebase Web App config is centrally defined in `../shared/firebase/config.js` and imported by `src/firebase.js`. It uses the `threadz-looms` project and the customer Web App ID. It initializes Firebase App, Authentication, Firestore, Storage, and Analytics (Analytics starts only where the browser supports it). These browser config values are public identifiers; the security rules protect your data.
 5. Install and sign in to the Firebase CLI, then deploy the included Firestore and Storage rules from this project folder:
 
    ```bash
    npm install -g firebase-tools
    firebase login
-   firebase use threadz-clothes
+   firebase use threadz-looms
    firebase deploy --only firestore:rules,storage
    ```
 
@@ -95,7 +95,7 @@ The `/api/orders` endpoint verifies the Firebase ID token, reads product prices 
 1. Create a GitHub repository and upload the contents of this folder (do not upload `.env`, service-account JSON, or secrets).
 2. In Vercel, import that GitHub repository.
 3. Use the Vite defaults: **Build command** `npm run build`, **Output directory** `dist`, **Install command** `npm install`.
-4. Add the Firebase and Razorpay server environment variables above. Paste the Firebase web config into `src/firebase.js`, commit it, and redeploy.
+4. Add the Firebase and Razorpay server environment variables above. Update the customer Web App values in `../shared/firebase/config.js`, commit, and redeploy. Do not create a second hard-coded Firebase config in the customer source.
 5. Deploy the Firebase rules and add the Vercel deployment hostname to Firebase Authentication's authorized domains.
 6. Test sign-up, Google sign-in, admin product upload, COD, and Razorpay test payments on the Vercel Preview URL before promoting to Production.
 
