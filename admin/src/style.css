@@ -170,3 +170,33 @@ body{background:radial-gradient(ellipse at 88% 0%,rgba(225,190,157,.34),transpar
 .auth-card-unified .notice.error{padding:12px 14px;border:1px solid #e8c5bd;border-radius:12px;background:#fff1ed;color:#8c332b;font-size:12px;line-height:1.5}
 .auth-card-unified button:disabled{opacity:.65;cursor:wait;transform:none}
 @media(max-width:520px){.auth-switch{margin:15px 0}.auth-switch button{min-height:44px}}
+
+
+/* Single-screen email-first authentication, matching the supplied reference */
+.auth-card-unified{width:min(100%,560px);padding:clamp(26px,5vw,48px)}
+.auth-card-unified .unified-email-form{margin-top:26px}
+.auth-card-unified .unified-email-form label{display:block;font-size:13px;font-weight:600;margin:0 0 18px}
+.auth-card-unified .unified-email-form input{height:58px;border-radius:12px;font-size:15px;padding:0 16px}
+.auth-card-unified .unified-email-form input[readonly]{background:#f1e7dc!important;color:#77685d!important}
+.auth-card-unified #email-continue{min-height:58px;margin-top:8px;font-size:15px}
+.auth-card-unified .auth-provider{min-height:58px;margin-top:14px;font-size:15px;border:1px solid #ded0c1!important;background:rgba(255,250,244,.86)!important;color:#332a25!important}
+.auth-card-unified .auth-provider:hover{background:#fff!important;border-color:#cba99a!important}
+.auth-card-unified .google-g{font-size:25px}
+.auth-card-unified .phone-symbol{font-size:23px}
+.auth-card-unified .or{margin:26px 0;font-size:12px}
+.auth-choice{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;margin:0 0 18px;border:1px solid #e5d3c1;border-radius:999px;background:#f5eadf}
+.auth-choice button{min-height:42px;border:0;border-radius:999px;background:transparent;color:#756356;font-size:12px;font-weight:700}
+.auth-choice button.active{background:#3b2d27;color:#fff;box-shadow:0 5px 16px rgba(59,45,39,.16)}
+.auth-card-unified #email-submit{min-height:54px;font-size:14px}
+.auth-back{display:block;margin:12px auto 0;color:#8d6254;font-size:12px}
+.auth-card-unified .auth-foot{margin-top:25px;font-size:11px}
+.auth-card-unified .auth-legal{margin-top:18px;font-size:10px}
+.auth-card-unified #recaptcha-container{overflow:auto;max-width:100%}
+@media(max-width:520px){
+ .auth-page{min-height:100svh;padding:18px 14px;place-items:center}
+ .auth-card-unified{width:100%;padding:28px 20px}
+ .admin-auth-brand img{width:48px;height:64px}
+ .auth-card-unified h1{font-size:34px}
+ .auth-card-unified .unified-email-form input{height:55px}
+ .auth-card-unified #email-continue,.auth-card-unified .auth-provider{min-height:55px}
+}
