@@ -15,9 +15,11 @@ async function init() {
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
-    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js')
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js'),
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js')
   ]);
   const app=A.initializeApp(config);
+  const functions=F.getFunctions(app,'asia-south1');
   // Prefer local-storage persistence; use memory persistence if browser storage is blocked.
   const auth=U.initializeAuth(app,{
     persistence:[U.browserLocalPersistence,U.inMemoryPersistence],
@@ -25,11 +27,20 @@ async function init() {
   });
   // Use long-polling transport for better compatibility with restrictive mobile networks/proxies.
   const db=D.initializeFirestore(app,{experimentalForceLongPolling:true});
-  sdk={auth,db,storage:S.getStorage(app),U,D,S};
+  sdk={auth,db,storage:S.getStorage(app),functions,U,D,S,F};
   U.onAuthStateChanged(sdk.auth, async current => {
     user=current;
     if (!current) return login();
     try {
+      // Secure first-owner bootstrap: only a verified Google/email identity matching
+      // the server-side allowlist can receive the initial admin role.
+      if ((current.email||'').toLowerCase() === 'sivabalanchellappa0404@gmail.com') {
+        if (!current.emailVerified) {
+          await U.signOut(sdk.auth);
+          return login('Verify sivabalanchellappa0404@gmail.com before accessing the store dashboard. Sign in with the Google account or verify the email address first.');
+        }
+        await F.httpsCallable(functions,'bootstrapThreadzOwner')({});
+      }
       const ref=D.doc(sdk.db,'users',current.uid);
       let snap=await D.getDoc(ref);
       if (!snap.exists()) {
@@ -122,8 +133,9 @@ function login(message='', stage='email', initialEmail='') {
           const credential=await sdk.U.createUserWithEmailAndPassword(sdk.auth,email,password);
           if(name)await sdk.U.updateProfile(credential.user,{displayName:name});
           await sdk.D.setDoc(sdk.D.doc(sdk.db,'users',credential.user.uid),{displayName:name,email:credential.user.email||'',phoneNumber:'',role:'user',createdAt:new Date().toISOString()},{merge:true});
+          await sdk.U.sendEmailVerification(credential.user);
           await sdk.U.signOut(sdk.auth);
-          login('Account created successfully. Ask the store owner to approve your account for administrator access.','email');
+          login('Account created. Verify your email before signing in. New accounts receive customer access only; administrator access is reserved for the verified store-owner account.','email');
         }else{
           await sdk.U.signInWithEmailAndPassword(sdk.auth,email,password);
         }
