@@ -83,6 +83,7 @@ async function init() {
       login(readable(e));
     }
   });
+}
 function readable(e) {
   const map={
     'auth/invalid-credential':'Email or password is incorrect.',
