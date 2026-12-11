@@ -32,29 +32,56 @@ async function init() {
     user=current;
     if (!current) return login();
     try {
-      // Secure first-owner bootstrap: only a verified Google/email identity matching
-      // the server-side allowlist can receive the initial admin role.
-      if ((current.email||'').toLowerCase() === 'sivabalanchellappa0404@gmail.com') {
+      const ref=D.doc(sdk.db,'users',current.uid);
+      let snap=await D.getDoc(ref);
+      profile=snap.exists()?snap.data():{};
+
+      // Existing admins do not need the bootstrap callable on every sign-in.
+      // Only the verified, allow-listed owner can request first-time promotion.
+      const isConfiguredOwner=(current.email||'').trim().toLowerCase()==='sivabalanchellappa0404@gmail.com';
+      if (profile.role !== 'admin' && isConfiguredOwner) {
         if (!current.emailVerified) {
           await U.signOut(sdk.auth);
           return login('Verify sivabalanchellappa0404@gmail.com before accessing the store dashboard. Sign in with the Google account or verify the email address first.');
         }
-        await F.httpsCallable(functions,'bootstrapThreadzOwner')({});
+        try {
+          await F.httpsCallable(functions,'bootstrapThreadzOwner')({});
+          snap=await D.getDoc(ref);
+          profile=snap.exists()?snap.data():{};
+        } catch (bootstrapError) {
+          console.error('Threadz owner bootstrap failed:',{code:bootstrapError?.code,message:bootstrapError?.message});
+          throw new Error(
+            bootstrapError?.code==='functions/not-found'
+              ? 'The owner-access function is not deployed yet. Deploy Firebase Cloud Functions from the repository before signing in again.'
+              : readable(bootstrapError)
+          );
+        }
       }
-      const ref=D.doc(sdk.db,'users',current.uid);
-      let snap=await D.getDoc(ref);
-      if (!snap.exists()) {
-        await D.setDoc(ref,{displayName:current.displayName||'',email:current.email||'',phoneNumber:current.phoneNumber||'',role:'user',createdAt:new Date().toISOString()});
+
+      if (!snap.exists() && profile.role !== 'admin') {
+        await D.setDoc(ref,{
+          displayName:current.displayName||'',
+          email:current.email||'',
+          phoneNumber:current.phoneNumber||'',
+          role:'user',
+          createdAt:new Date().toISOString()
+        });
         snap=await D.getDoc(ref);
+        profile=snap.exists()?snap.data():{role:'user'};
       }
-      profile=snap.data()||{};
+
       if (profile.role !== 'admin') {
         await U.signOut(sdk.auth);
-        return login('This account is not approved for administrator access. Ask the store owner to set users/{your UID}.role to admin.');
+        return login('This account is not approved for administrator access. The store owner must approve its users/{UID} profile.');
       }
+
       await reload();
       render();
-    } catch(e) { login(readable(e)); }
+    } catch(e) {
+      // Do not leave a partially authenticated session behind on the login screen.
+      try { await U.signOut(sdk.auth); } catch {}
+      login(readable(e));
+    }
   });
 }
 function readable(e) {
