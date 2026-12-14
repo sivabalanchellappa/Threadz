@@ -200,3 +200,6 @@ body{background:radial-gradient(ellipse at 88% 0%,rgba(225,190,157,.34),transpar
  .auth-card-unified .unified-email-form input{height:55px}
  .auth-card-unified #email-continue,.auth-card-unified .auth-provider{min-height:55px}
 }
+
+/* Preserve line breaks in authentication diagnostics so the owner can copy the exact Firebase UID. */
+.auth-card-unified .notice{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
