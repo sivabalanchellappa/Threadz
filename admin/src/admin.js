@@ -11,15 +11,13 @@ let sdk, user, profile={}, page='overview', products=[], customers=[], orders=[]
 async function init() {
   // Keep Firebase CDN imports as literal external URLs. Vite otherwise rewrites
   // template-string imports into invalid relative paths such as ../https:/...
-  const [A,U,D,S,F] = await Promise.all([
+  const [A,U,D,S] = await Promise.all([
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
     import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js'),
-    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js'),
-    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js')
+    import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js')
   ]);
   const app=A.initializeApp(config);
-  const functions=F.getFunctions(app,'asia-south1');
   // Prefer local-storage persistence; use memory persistence if browser storage is blocked.
   const auth=U.initializeAuth(app,{
     persistence:[U.browserLocalPersistence,U.inMemoryPersistence],
@@ -27,7 +25,7 @@ async function init() {
   });
   // Use long-polling transport for better compatibility with restrictive mobile networks/proxies.
   const db=D.initializeFirestore(app,{experimentalForceLongPolling:true});
-  sdk={auth,db,storage:S.getStorage(app),functions,U,D,S,F};
+  sdk={auth,db,storage:S.getStorage(app),U,D,S};
   U.onAuthStateChanged(sdk.auth, async current => {
     user=current;
     if (!current) return login();
@@ -36,29 +34,9 @@ async function init() {
       let snap=await D.getDoc(ref);
       profile=snap.exists()?snap.data():{};
 
-      // Existing admins do not need the bootstrap callable on every sign-in.
-      // Only the verified, allow-listed owner can request first-time promotion.
-      const isConfiguredOwner=(current.email||'').trim().toLowerCase()==='sivabalanchellappa0404@gmail.com';
-      if (profile.role !== 'admin' && isConfiguredOwner) {
-        if (!current.emailVerified) {
-          await U.signOut(sdk.auth);
-          return login('Verify sivabalanchellappa0404@gmail.com before accessing the store dashboard. Sign in with the Google account or verify the email address first.');
-        }
-        try {
-          await F.httpsCallable(functions,'bootstrapThreadzOwner')({});
-          snap=await D.getDoc(ref);
-          profile=snap.exists()?snap.data():{};
-        } catch (bootstrapError) {
-          console.error('Threadz owner bootstrap failed:',{code:bootstrapError?.code,message:bootstrapError?.message});
-          throw new Error(
-            bootstrapError?.code==='functions/not-found'
-              ? 'The owner-access function is not deployed yet. Deploy Firebase Cloud Functions from the repository before signing in again.'
-              : readable(bootstrapError)
-          );
-        }
-      }
-
-      if (!snap.exists() && profile.role !== 'admin') {
+      // Create a standard customer profile when this Google/email account is new.
+      // Admin privileges are assigned only by the store owner in the Firebase Console.
+      if (!snap.exists()) {
         await D.setDoc(ref,{
           displayName:current.displayName||'',
           email:current.email||'',
@@ -71,16 +49,26 @@ async function init() {
       }
 
       if (profile.role !== 'admin') {
+        const identity = [
+          'This account is signed in, but it is not approved for administrator access.',
+          `Google account: ${current.email || 'not provided'}`,
+          `Firebase UID: ${current.uid}`,
+          `Firestore document: users/${current.uid}`,
+          'In Firebase Console → Firestore Database → users → open this exact document and set role to admin. Save, then sign in again.'
+        ].join('\\n');
         await U.signOut(sdk.auth);
-        return login('This account is not approved for administrator access. The store owner must approve its users/{UID} profile.');
+        return login(identity);
       }
 
       await reload();
       render();
     } catch(e) {
-      // Do not leave a partially authenticated session behind on the login screen.
+      // Keep a clear recovery path if Firestore or authentication fails.
+      const identity = current?.uid
+        ? `\\nGoogle account: ${current.email || 'not provided'} · Firebase UID: ${current.uid} · Firestore document: users/${current.uid}`
+        : '';
       try { await U.signOut(sdk.auth); } catch {}
-      login(readable(e));
+      login(readable(e) + identity);
     }
   });
 }
